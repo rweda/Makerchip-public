@@ -23,7 +23,7 @@
   p
     | Let’s explore some logic to calculate the length c below, given a and b, using Pythagora’s Theorem.
   .mc-tutorial-figure
-    img.mc-figure-body.resize-160(src="#{basePath}/public/tutorial/images/PipelinesFig1.png")
+    img.mc-figure-body.resize-160(alt="Right triangle with legs a and b and hypotenuse c", src="#{basePath}/public/tutorial/images/PipelinesFig1.png")
     .mc-tutorial-equation
       span
         | c = sqrt(a
@@ -39,7 +39,7 @@
   p  
     | This logic can be implemented in a circuit as:
   .mc-tutorial-figure
-    img.mc-figure-body(src="#{basePath}/public/tutorial/images/PipelinesFig2.png")
+    img.mc-figure-body(alt="Circuit in which $aa and $bb are each squared, summed to $cc_sq, then square-rooted to produce $cc", src="#{basePath}/public/tutorial/images/PipelinesFig2.png")
     .mc-figure-caption
       span
         i Figure 2
@@ -65,7 +65,7 @@
     | within a clock period.  The design must be pipelined over three clock cycles by adding three 
     | sets of flip-flop as drawn below.
   .mc-tutorial-figure
-    img.mc-figure-body(src="#{basePath}/public/tutorial/images/PipelinesFig3.png")
+    img.mc-figure-body(alt="The Pythagorean Theorem circuit in pipeline |calc, divided by flip-flops into stages 1, 2, and 3", src="#{basePath}/public/tutorial/images/PipelinesFig3.png")
     .mc-figure-caption
       span
         i Figure 3
@@ -96,7 +96,7 @@
     extra transit time for signal transmission.
     
   .mc-tutorial-figure
-    img.mc-figure-body(width="600px", src="#{basePath}/public/tutorial/images/PipelinesFig4.png")
+    img.mc-figure-body(width="600px", alt="The same circuit re-pipelined with additional flip-flops across stages 0 through 4", src="#{basePath}/public/tutorial/images/PipelinesFig4.png")
     .mc-figure-caption
       span
         i Figure 4
@@ -128,7 +128,7 @@
     Let’s look a bit more closely at what Redwood EDA, LLC’s SandPiper™ tool is doing 
     for us as it processes your TL-Verilog code.
   .mc-tutorial-figure
-    img.mc-figure-body(width="600px",src="#{basePath}/public/tutorial/images/PipelinesFig5.png")
+    img.mc-figure-body(width="600px",alt="The pipeline diagram with pipesignal $aa_sq circled, spanning flip-flops across stages", src="#{basePath}/public/tutorial/images/PipelinesFig5.png")
     .mc-figure-caption
       span
         i Figure 5

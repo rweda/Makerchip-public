@@ -92,7 +92,7 @@ logic [15:0] cyc_cnt;
 
 
 // ---------- Generated Code Ends ----------
-`line 70 "ring_tb.m4out.tlv"
+`line 68 "ring_tb.m4out.tlv"
 //_\TLV
 
 //_\SV

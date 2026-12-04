@@ -206,7 +206,7 @@ include "view_lib.blade"
   p
     | Pythagoras's Theorem provides the length c below, given a and b.
   .mc-tutorial-figure
-    img.mc-figure-body.resize-160(src="#{basePath}/public/tutorial/images/PipelinesFig1.png")
+    img.mc-figure-body.resize-160(alt="Right triangle with legs a and b and hypotenuse c", src="#{basePath}/public/tutorial/images/PipelinesFig1.png")
     .mc-tutorial-equation
       span c = sqrt(a2 + b2)
     .mc-figure-caption
@@ -362,7 +362,7 @@ include "view_lib.blade"
       | library of flow components
     | .
   .mc-tutorial-figure
-    img.mc-figure-body.resize-400(src="#{basePath}/module/IDE/flow_diagram.png")
+    img.mc-figure-body.resize-400(alt="Ring microarchitecture diagram in which each port's FIFOs, pipelines, and arbiter connect to a central ring", src="#{basePath}/module/IDE/flow_diagram.png")
     .mc-figure-caption
       span
         | Ring uArch w/ various "flow components"
@@ -430,9 +430,9 @@ include "view_lib.blade"
       | warp-v.org
     | .
   p
-    img(width=300 src="#{basePath}/module/View/WARP-V.png")
+    img(width=300 alt="WARP-V logo" src="#{basePath}/module/View/WARP-V.png")
   .mc-tutorial-figure
-    img.mc-figure-body.resize-300(src="#{basePath}/module/View/WARP-V_4stage.png")
+    img.mc-figure-body.resize-300(alt="WARP-V 4-stage CPU pipeline diagram, from PC and instruction memory read through decode, ALU, and register file write", src="#{basePath}/module/View/WARP-V_4stage.png")
     .mc-figure-caption
   button.btn.mc-tutorial-btn(type="button" onclick="ide.loadStaticPageTLV(\"#{mnemonic}\", 1, \"https://cdn.jsdelivr.net/gh/stevehoover/warp-v@master/warp-v.tlv\")")
     | Latest WARP-V (VIZ)
