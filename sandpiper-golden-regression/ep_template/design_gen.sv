@@ -2,20 +2,71 @@
 // Redwood EDA, LLC does not claim intellectual property rights to this file and provides no warranty regarding its correctness or quality.
 
 
-// For silencing unused signal messages.
-`define BOGUS_USE(ignore)
-
-
-// For X injection on assignments, disabled by SYNTHESIS (or the deprecated SP_PHYS).
-`ifdef WHEN
-   $warning("WHEN macro redefined.");
-`endif
-`ifdef SP_PHYS
-   `define WHEN(valid_sig)
-`elsif SYNTHESIS
-   `define WHEN(valid_sig)
+// SandPiper header (sandpiper.vh, which documents it), inlined without comments for this encapsulated project.
+`ifndef SANDPIPER_VH
+`define SANDPIPER_VH
+`define SP__HEADER_1
+`define SP__STRINGIFY(text) `"text`"
+`ifdef SYNTHESIS
+   `define SP__NO_XINJ
+   `define SP__CONFIG synthesis
+`elsif SP_PHYS
+   `define SP__NO_XINJ
+   `define SP__CONFIG the physical model (SP_PHYS)
+`elsif FORMAL
+   `define SP__CONFIG formal verification (FORMAL)
 `else
-   `define WHEN(valid_sig) !valid_sig ? 'x :
+   `define SP__SIM
+   `define SP__CONFIG simulation
+`endif
+`ifdef SP__NO_XINJ
+   `define SP__GATING_OVERRIDE 1'b0
+   `define SP__CONFIG_XINJ no X-injection
+`else
+   `define SP__GATING_OVERRIDE 1'b1
+   `define SP__CONFIG_XINJ X-injection (overriding pipesignal clock gating/enabling)
+`endif
+`ifdef SP_UNASSIGNED_VALUE
+   `define SP__UNASSIGNED(width, rand) {width{1'b`SP_UNASSIGNED_VALUE}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED unassigned signals from SP_UNASSIGNED_VALUE
+`elsif SP__SIM
+   `define SP__UNASSIGNED(width, rand) rand
+   `define SP__RANDOM ($random() ^ {31'b0, clk})
+   `define SP__CONFIG_UNASSIGNED random values for unassigned signals
+`else
+   `define SP__ERROR_UNASSIGNED
+   `define SP__UNASSIGNED(width, rand) {width{1'bx}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED errors for unassigned signals (see SP_UNASSIGNED_VALUE)
+`endif
+`ifdef SP_NO_DEBUG_SIGS
+   `define SP__CONFIG_DEBUG no debug signals
+`else
+   `define SP__CONFIG_DEBUG debug signals
+`endif
+`ifdef WHEN
+   !!!ERROR: WHEN macro already defined
+`else
+   `ifdef SP__NO_XINJ
+      `define WHEN(valid_sig)
+   `else
+      `define WHEN(valid_sig) !valid_sig ? 'x :
+   `endif
+`endif
+`define BOGUS_USE(ignore)
+`endif
+
+
+`ifndef SP__HEADER_1
+   $error("SandPiper: The SandPiper header (sandpiper.vh) in effect is not the one this file was generated with (revision 1).  SandPiper output compiled together must have the same header (as from the same SandPiper version), and, for a non-default project, that of the sandpiper.vh on the include path.");
+`endif
+
+
+`ifndef SYNTHESIS
+   `ifndef SP_QUIET
+      $info(`SP__STRINGIFY(SandPiper configuration: `SP__CONFIG; `SP__CONFIG_XINJ.));
+   `endif
 `endif
 
 
@@ -31,7 +82,8 @@ logic [15:0] DEFAULT_CycCnt_a0;
 logic [15:0] DEFAULT_CycCnt_a1;
 
 // For |default$data.
-logic [7:0] w_DEFAULT_data_a0;
+logic [7:0] w_DEFAULT_data_a0 /* without X injection for "when" condition */;
+logic [7:0] DEFAULT_data_a0;
 logic [7:0] DEFAULT_data_a1;
 
 // For |default$reset.
@@ -39,9 +91,6 @@ logic DEFAULT_reset_a0;
 
 // For |default$valid.
 logic [0:0] DEFAULT_valid_a0;
-
-// Clock signals.
-logic clkP_DEFAULT_valid_a1 ;
 
 
 
@@ -52,23 +101,10 @@ logic clkP_DEFAULT_valid_a1 ;
       // Staging of $CycCnt.
       always_ff @(posedge clk) DEFAULT_CycCnt_a1[15:0] <= DEFAULT_CycCnt_a0[15:0];
 
+      // Inject X when invalid.
+      assign DEFAULT_data_a0 = `WHEN(DEFAULT_valid_a0) w_DEFAULT_data_a0;
       // Staging of $data.
-      always_ff @(posedge clkP_DEFAULT_valid_a1) DEFAULT_data_a1[7:0] <= w_DEFAULT_data_a0[7:0];
+      always_ff @(posedge clk) if (DEFAULT_valid_a0 || `SP__GATING_OVERRIDE) DEFAULT_data_a1[7:0] <= DEFAULT_data_a0[7:0];
 
-
-
-
-
-//
-// Gated clocks.
-//
-
-
-
-   //
-   // Scope: |default
-   //
-
-      clk_gate gen_clkP_DEFAULT_valid_a1(clkP_DEFAULT_valid_a1, clk, 1'b1, (DEFAULT_valid_a0 ? 1'b1 : 1'bx), 1'b0);
 
 

@@ -104,7 +104,3 @@ module dut(input logic clk, input logic reset, input logic [15:0] cyc_cnt, outpu
 
 //_\SV
 endmodule
-
-
-// Undefine macros defined by SandPiper (in "design_gen.sv").
-`undef BOGUS_USE

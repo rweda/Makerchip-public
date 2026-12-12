@@ -2,11 +2,12 @@
 // Redwood EDA, LLC does not claim intellectual property rights to this file and provides no warranty regarding its correctness or quality.
 
 
-// For silencing unused signal messages.
-`define BOGUS_USE(ignore)
-
-
 `include "sandpiper_gen.vh"
+
+
+`ifndef SP__HEADER_1
+   !!!ERROR: SandPiper header (sandpiper.vh) revision mismatch.  SandPiper output compiled together must have the same header.
+`endif
 
 
 

@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --xinj --xclk --fmtPackAll --compiler=modelsim -p default --outdir=run/gen/ep_template -i run/gen/ep_template/design.m4out.tlv -o design.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --fmtPackAll --compiler=modelsim -p default --outdir=run/gen/ep_template -i run/gen/ep_template/design.m4out.tlv -o design.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):

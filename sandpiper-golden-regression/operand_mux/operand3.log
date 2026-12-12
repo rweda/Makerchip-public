@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --fmtPackAll --stats=operand3_stats --compiler=modelsim -p default --outdir=run/gen/operand_mux -i run/gen/operand_mux/operand3.m4out.tlv -o operand3.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --fmtPackAll --stats=operand3_stats --2state --compiler=modelsim -p default --outdir=run/gen/operand_mux -i run/gen/operand_mux/operand3.m4out.tlv -o operand3.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):
@@ -28,8 +28,8 @@ LOGIC_ERROR(5) (UNASSIGNED-SIG): File 'run/gen/operand_mux/operand3.tlv' Line 61
 	Signal |inst$opcode is used but never assigned.
 
 INFORM(0) (STATS):
-	SandPiper generated 66% of your HDL code.
-	This includes: 13 signal declarations, 3 flops/latches, and 1 conditional clock signals.
+	SandPiper generated 69% of your HDL code.
+	This includes: 17 signal declarations, 5 flops/latches, and 0 conditional clock signals.
 	View "run/gen/operand_mux/operand3_stats" for more details.
 
 SandPiper error level 5 is passing; returning status 0.

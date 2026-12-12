@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --noline --xinj --xclk --dhtml --stats --compiler=modelsim -p default --outdir=run/gen/slide_flow -i run/gen/slide_flow/flow.m4out.tlv -o flow.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --noline --dhtml --stats --clkGate --compiler=modelsim -p default --outdir=run/gen/slide_flow -i run/gen/slide_flow/flow.m4out.tlv -o flow.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):
@@ -24,7 +24,7 @@ INFORM(0) (VERSION): File 'run/gen/slide_flow/flow.tlv' Line 1 (char 52)
 	To up-rev this file to TL-X 1d use "--scrub".
 
 INFORM(0) (STATS):
-	SandPiper generated 80% of your HDL code.
-	This includes: 239 signal declarations, 50 flops/latches, and 13 conditional clock signals.
+	SandPiper generated 81% of your HDL code.
+	This includes: 247 signal declarations, 50 flops/latches, and 13 conditional clock signals.
 	View "run/gen/slide_flow/flow.m4out_stats" for more details.
 

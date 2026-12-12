@@ -63,8 +63,3 @@ module dut(input logic clk, logic reset, output logic passed, output logic faile
          assign passed = DEFAULT_CycCnt_a1 > 16'd20;
 //_\SV
 endmodule
-
-
-// Undefine macros defined by SandPiper (in "design_gen.sv").
-`undef BOGUS_USE
-`undef WHEN

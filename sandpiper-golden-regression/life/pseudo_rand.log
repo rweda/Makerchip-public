@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --noline --xinj --xclk --fmtFullHdlHier --debugSigs --compiler=modelsim -p verilog --outdir=run/gen/life -i run/gen/life/pseudo_rand.m4out.tlv -o pseudo_rand.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --noline --fmtFullHdlHier --debugSigs --compiler=modelsim -p verilog --outdir=run/gen/life -i run/gen/life/pseudo_rand.m4out.tlv -o pseudo_rand.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):

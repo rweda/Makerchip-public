@@ -37,15 +37,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
          //_@1
             
             always_comb begin
-               w_PIPE0_sig_f_a1.field = ...; end
-            assign w_PIPE0_sig_f_a1.other_field = PIPE0_sig_c_a1 ? 1'b1 : PIPE0_sig_f_a2.other_field;
-            assign w_PIPE0_sig_a_a1 = ...;
-            assign w_PIPE0_sig_g_a1 = ..;
+               PIPE0_sig_f_a1.field = ...; end
+            assign PIPE0_sig_f_a1.other_field = PIPE0_sig_c_a1 ? 1'b1 : PIPE0_sig_f_a2.other_field;
+            assign PIPE0_sig_a_a1 = ...;
+            assign PIPE0_sig_g_a1 = ..;
          //_@4.1
-            assign w_PIPE0_sig_b_a4L = PIPE0_sig_a_a6L && PIPE0_sig_c_a8L && PIPE0_sig_g_a4L && PIPE0_sig_f_a4L.field;
+            assign PIPE0_sig_b_a4L = PIPE0_sig_a_a6L && PIPE0_sig_c_a8L && PIPE0_sig_g_a4L && PIPE0_sig_f_a4L.field;
          //_@9
             assign structure.field = PIPE0_sig_b_a9;
-
-
-// Undefine macros defined by SandPiper (in "yuras_presentation_gen.sv").
-`undef BOGUS_USE

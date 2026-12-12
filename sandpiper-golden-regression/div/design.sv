@@ -93,13 +93,16 @@ module div(input logic clk, input logic reset, input logic [15:0] cyc_cnt, outpu
             assign CALC_next_remainder_a2[7:0] = {CALC_remainder_a2[3:0], 4'b0} -
                                    ({4'b0, CALC_quotient_digit_a2[3:0]} * {4'b0, CALC_bb_a2[3:0]});
          //_@3
-            // Accumulate $quotient_digit by shifting into $Quotient.
-            // Need to accumulate two results since we can perform two interleaved computations.
-            for (result = 0; result <= 1; result++) begin : L1_CALC_Result //_/result
-               assign CALC_Result_quotient_a3[result][15:0] =
-                  CALC_calc_valid_a3 && (result == CALC_odd_a3) ? {CALC_Result_quotient_a4[result][11:0], CALC_quotient_digit_a3[3:0]}
-                                                             : CALC_Result_quotient_a4[result][15:0]; end
             assign CALC_quotient_a3[15:0] = CALC_Result_quotient_a3[CALC_odd_a3];
+      //_@3
+         // Accumulate $quotient_digit by shifting into $Quotient.
+         // Need to accumulate two results since we can perform two interleaved computations.
+         // (Not under ?$calc_valid: each result is retained through the other computation's transactions,
+         // which may be invalid.)
+         for (result = 0; result <= 1; result++) begin : L1_CALC_Result //_/result
+            assign CALC_Result_quotient_a3[result][15:0] =
+               CALC_calc_valid_a3 && (result == CALC_odd_a3) ? {CALC_Result_quotient_a4[result][11:0], CALC_quotient_digit_a3[3:0]}
+                                                          : CALC_Result_quotient_a4[result][15:0]; end
 
 
 
@@ -140,7 +143,7 @@ module div(input logic clk, input logic reset, input logic [15:0] cyc_cnt, outpu
 
       `line 54 "design.tlv"
       //_\end_source
-      `line 143 "design.tlv"
+      `line 146 "design.tlv"
            
  
 //_\SV
@@ -149,7 +152,3 @@ endmodule
 
 `line 3 "foo.tlv"
           
-
-
-// Undefine macros defined by SandPiper (in "design_gen.sv").
-`undef BOGUS_USE

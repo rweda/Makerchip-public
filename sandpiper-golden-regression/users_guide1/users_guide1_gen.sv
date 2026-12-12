@@ -2,8 +2,72 @@
 // Redwood EDA, LLC does not claim intellectual property rights to this file and provides no warranty regarding its correctness or quality.
 
 
-// For silencing unused signal messages.
+// SandPiper header (sandpiper.vh, which documents it), inlined without comments for this encapsulated project.
+`ifndef SANDPIPER_VH
+`define SANDPIPER_VH
+`define SP__HEADER_1
+`define SP__STRINGIFY(text) `"text`"
+`ifdef SYNTHESIS
+   `define SP__NO_XINJ
+   `define SP__CONFIG synthesis
+`elsif SP_PHYS
+   `define SP__NO_XINJ
+   `define SP__CONFIG the physical model (SP_PHYS)
+`elsif FORMAL
+   `define SP__CONFIG formal verification (FORMAL)
+`else
+   `define SP__SIM
+   `define SP__CONFIG simulation
+`endif
+`ifdef SP__NO_XINJ
+   `define SP__GATING_OVERRIDE 1'b0
+   `define SP__CONFIG_XINJ no X-injection
+`else
+   `define SP__GATING_OVERRIDE 1'b1
+   `define SP__CONFIG_XINJ X-injection (overriding pipesignal clock gating/enabling)
+`endif
+`ifdef SP_UNASSIGNED_VALUE
+   `define SP__UNASSIGNED(width, rand) {width{1'b`SP_UNASSIGNED_VALUE}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED unassigned signals from SP_UNASSIGNED_VALUE
+`elsif SP__SIM
+   `define SP__UNASSIGNED(width, rand) rand
+   `define SP__RANDOM ($random() ^ {31'b0, clk})
+   `define SP__CONFIG_UNASSIGNED random values for unassigned signals
+`else
+   `define SP__ERROR_UNASSIGNED
+   `define SP__UNASSIGNED(width, rand) {width{1'bx}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED errors for unassigned signals (see SP_UNASSIGNED_VALUE)
+`endif
+`ifdef SP_NO_DEBUG_SIGS
+   `define SP__CONFIG_DEBUG no debug signals
+`else
+   `define SP__CONFIG_DEBUG debug signals
+`endif
+`ifdef WHEN
+   !!!ERROR: WHEN macro already defined
+`else
+   `ifdef SP__NO_XINJ
+      `define WHEN(valid_sig)
+   `else
+      `define WHEN(valid_sig) !valid_sig ? 'x :
+   `endif
+`endif
 `define BOGUS_USE(ignore)
+`endif
+
+
+`ifndef SP__HEADER_1
+   $error("SandPiper: The SandPiper header (sandpiper.vh) in effect is not the one this file was generated with (revision 1).  SandPiper output compiled together must have the same header (as from the same SandPiper version), and, for a non-default project, that of the sandpiper.vh on the include path.");
+`endif
+
+
+`ifndef SYNTHESIS
+   `ifndef SP_QUIET
+      $info(`SP__STRINGIFY(SandPiper configuration: `SP__CONFIG; no X-injection (--2state).));
+   `endif
+`endif
 
 
 genvar cmd;
@@ -23,7 +87,7 @@ logic [7:0] PIPELINE_Cmd_accum_a3 [1:0];
 logic [7:0] PIPELINE_Cmd_accum_a4 [1:0];
 
 // For |pipeline>cmd$decr.
-logic w_PIPELINE_Cmd_decr_a1 [1:0];
+logic PIPELINE_Cmd_decr_a1 [1:0];
 logic PIPELINE_Cmd_decr_a2 [1:0];
 
 // For |pipeline>cmd$halt.
@@ -31,7 +95,7 @@ logic [1:0] PIPELINE_Cmd_halt_a3;
 logic [1:0] PIPELINE_Cmd_halt_a4;
 
 // For |pipeline>cmd$incr.
-logic w_PIPELINE_Cmd_incr_a1 [1:0];
+logic PIPELINE_Cmd_incr_a1 [1:0];
 logic PIPELINE_Cmd_incr_a2 [1:0];
 
 // For |pipeline>cmd$opcode.
@@ -40,7 +104,7 @@ logic [2:0] PIPELINE_Cmd_opcode_a2 [1:0];
 logic [2:0] PIPELINE_Cmd_opcode_a3 [1:0];
 
 // For |pipeline>cmd$other.
-logic w_PIPELINE_Cmd_other_a1 [1:0];
+logic PIPELINE_Cmd_other_a1 [1:0];
 logic PIPELINE_Cmd_other_a2 [1:0];
 
 // For |pipeline>cmd$valid.
@@ -48,10 +112,6 @@ logic PIPELINE_Cmd_valid_a0 [1:0];
 logic PIPELINE_Cmd_valid_a1 [1:0];
 logic PIPELINE_Cmd_valid_a2 [1:0];
 logic PIPELINE_Cmd_valid_a3 [1:0];
-
-// Clock signals.
-logic clkP_PIPELINE_Cmd_valid_a2 [1:0];
-logic clkP_PIPELINE_Cmd_valid_a3 [1:0];
 
 
 
@@ -69,48 +129,26 @@ logic clkP_PIPELINE_Cmd_valid_a3 [1:0];
          always_ff @(posedge clk) PIPELINE_Cmd_accum_a4[cmd][7:0] <= PIPELINE_Cmd_accum_a3[cmd][7:0];
 
          // Staging of $decr.
-         always_ff @(posedge clkP_PIPELINE_Cmd_valid_a2[cmd]) PIPELINE_Cmd_decr_a2[cmd] <= w_PIPELINE_Cmd_decr_a1[cmd];
+         always_ff @(posedge clk) if (PIPELINE_Cmd_valid_a1[cmd]) PIPELINE_Cmd_decr_a2[cmd] <= PIPELINE_Cmd_decr_a1[cmd];
 
          // Staging of $halt.
          always_ff @(posedge clk) PIPELINE_Cmd_halt_a4[cmd] <= PIPELINE_Cmd_halt_a3[cmd];
 
          // Staging of $incr.
-         always_ff @(posedge clkP_PIPELINE_Cmd_valid_a2[cmd]) PIPELINE_Cmd_incr_a2[cmd] <= w_PIPELINE_Cmd_incr_a1[cmd];
+         always_ff @(posedge clk) if (PIPELINE_Cmd_valid_a1[cmd]) PIPELINE_Cmd_incr_a2[cmd] <= PIPELINE_Cmd_incr_a1[cmd];
 
          // Staging of $opcode.
-         always_ff @(posedge clkP_PIPELINE_Cmd_valid_a2[cmd]) PIPELINE_Cmd_opcode_a2[cmd][2:0] <= PIPELINE_Cmd_opcode_a1[cmd][2:0];
-         always_ff @(posedge clkP_PIPELINE_Cmd_valid_a3[cmd]) PIPELINE_Cmd_opcode_a3[cmd][2:0] <= PIPELINE_Cmd_opcode_a2[cmd][2:0];
+         always_ff @(posedge clk) if (PIPELINE_Cmd_valid_a1[cmd]) PIPELINE_Cmd_opcode_a2[cmd][2:0] <= PIPELINE_Cmd_opcode_a1[cmd][2:0];
+         always_ff @(posedge clk) if (PIPELINE_Cmd_valid_a2[cmd]) PIPELINE_Cmd_opcode_a3[cmd][2:0] <= PIPELINE_Cmd_opcode_a2[cmd][2:0];
 
          // Staging of $other.
-         always_ff @(posedge clkP_PIPELINE_Cmd_valid_a2[cmd]) PIPELINE_Cmd_other_a2[cmd] <= w_PIPELINE_Cmd_other_a1[cmd];
+         always_ff @(posedge clk) if (PIPELINE_Cmd_valid_a1[cmd]) PIPELINE_Cmd_other_a2[cmd] <= PIPELINE_Cmd_other_a1[cmd];
 
          // Staging of $valid.
          always_ff @(posedge clk) PIPELINE_Cmd_valid_a1[cmd] <= PIPELINE_Cmd_valid_a0[cmd];
          always_ff @(posedge clk) PIPELINE_Cmd_valid_a2[cmd] <= PIPELINE_Cmd_valid_a1[cmd];
          always_ff @(posedge clk) PIPELINE_Cmd_valid_a3[cmd] <= PIPELINE_Cmd_valid_a2[cmd];
 
-      end
-
-
-
-
-//
-// Gated clocks.
-//
-
-
-
-   //
-   // Scope: |pipeline
-   //
-
-
-      //
-      // Scope: >cmd[1:0]
-      //
-      for (cmd = 0; cmd <= 1; cmd++) begin : L1clk_PIPELINE_Cmd
-         clk_gate gen_clkP_PIPELINE_Cmd_valid_a2(clkP_PIPELINE_Cmd_valid_a2[cmd], clk, 1'b1, PIPELINE_Cmd_valid_a1[cmd], 1'b0);
-         clk_gate gen_clkP_PIPELINE_Cmd_valid_a3(clkP_PIPELINE_Cmd_valid_a3[cmd], clk, 1'b1, PIPELINE_Cmd_valid_a2[cmd], 1'b0);
       end
 
 

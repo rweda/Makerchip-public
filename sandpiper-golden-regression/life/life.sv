@@ -126,7 +126,3 @@ localparam Y_SIZE = 10;
             end end endgenerate
 //_\SV
 endmodule
-
-
-// Undefine macros defined by SandPiper (in "life_gen.sv").
-`undef BOGUS_USE

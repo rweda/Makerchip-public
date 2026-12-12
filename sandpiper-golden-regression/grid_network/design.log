@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --xinj --xclk --dhtml --stats --fmtPackBooleans --fmtStripUniquifiers --compiler=modelsim -p default --outdir=run/gen/grid_network -i run/gen/grid_network/design.m4out.tlv -o design.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --dhtml --stats --fmtPackBooleans --fmtStripUniquifiers --clkGate --compiler=modelsim -p default --outdir=run/gen/grid_network -i run/gen/grid_network/design.m4out.tlv -o design.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):
@@ -25,6 +25,6 @@ INFORM(0) (VERSION): File 'run/gen/grid_network/design.tlv' Line 1 (char 56)
 
 INFORM(0) (STATS):
 	SandPiper generated 87% of your HDL code.
-	This includes: 547 signal declarations, 85 flops/latches, and 6 conditional clock signals.
+	This includes: 574 signal declarations, 85 flops/latches, and 6 conditional clock signals.
 	View "run/gen/grid_network/design.m4out_stats" for more details.
 

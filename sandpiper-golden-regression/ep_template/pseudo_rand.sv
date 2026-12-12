@@ -66,8 +66,3 @@ bit [256:0] SEED = 257'h0_7163e168_713d5431_6684e132_5cd84848_f3048b46_76874654_
 //_\SV
 
 endmodule
-
-
-// Undefine macros defined by SandPiper (in "pseudo_rand_gen.sv").
-`undef BOGUS_USE
-`undef WHEN

@@ -31,7 +31,18 @@ module clk_gating(input logic clk, input logic reset, input logic [15:0] cyc_cnt
                         end
                      end
             `BOGUS_USE($State)
-      
+
+   // State under a when condition with no same-cycle use of its next value, so its flop's clock
+   // gating/enabling (not recirculation) must hold it. It counts $valid2 transactions, checked below.
+   |pipe
+      ?$valid2
+         @1
+            $Acc[7:0] <= $reset ? 8'b0 : $Acc + 8'b1;
+      @1
+         $prior_valid2_cnt[7:0] = >>1$reset ? 8'b0 : >>1$prior_valid2_cnt + {7'b0, >>1$valid2};
+      @3
+         $acc_bad = $valid2 && ! $reset && ($Acc != $prior_valid2_cnt);
+
    |pipe2
       @0
          $odd = *reset ? 0 : ! >>1$odd;
@@ -70,7 +81,7 @@ module clk_gating(input logic clk, input logic reset, input logic [15:0] cyc_cnt
       
          // Fail if either /hier[*] failed.
          *passed = *cyc_cnt > 40;
-         *failed = | /hier[*]$failed;
+         *failed = (| /hier[*]$failed) || (! *reset && >>1$acc_bad);
          
 
 \SV

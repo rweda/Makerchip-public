@@ -75,8 +75,3 @@
 //_\SV
 endmodule
 
-
-
-// Undefine macros defined by SandPiper (in "bank_gen.sv").
-`undef BOGUS_USE
-`undef WHEN

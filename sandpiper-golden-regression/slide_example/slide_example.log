@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --fmtFlatSignals --inlineGen --compiler=modelsim -p default --outdir=run/gen/slide_example -i run/gen/slide_example/slide_example.m4out.tlv -o slide_example.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --fmtFlatSignals --inlineGen --2state --clkGate --compiler=modelsim -p default --outdir=run/gen/slide_example -i run/gen/slide_example/slide_example.m4out.tlv -o slide_example.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):

@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --noline --xinj --xclk --compiler=modelsim -p default --outdir=run/gen/slide_flow -i run/gen/slide_flow/flow_tb.m4out.tlv -o flow_tb.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --noline --clkGate --compiler=modelsim -p default --outdir=run/gen/slide_flow -i run/gen/slide_flow/flow_tb.m4out.tlv -o flow_tb.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):

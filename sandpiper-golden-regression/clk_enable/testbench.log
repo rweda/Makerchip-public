@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --clkEnable --noline --xinj --xclk --compiler=modelsim -p default --outdir=run/gen/clk_enable -i run/gen/clk_enable/testbench.m4out.tlv -o testbench.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --clkEnable --noline --compiler=modelsim -p default --outdir=run/gen/clk_enable -i run/gen/clk_enable/testbench.m4out.tlv -o testbench.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):

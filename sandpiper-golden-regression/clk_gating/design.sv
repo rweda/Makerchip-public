@@ -31,7 +31,18 @@ module clk_gating(input logic clk, input logic reset, input logic [15:0] cyc_cnt
                         end
                      end end
             `BOGUS_USE(PIPE_State_a4)
-      
+
+   // State under a when condition with no same-cycle use of its next value, so its flop's clock
+   // gating/enabling (not recirculation) must hold it. It counts $valid2 transactions, checked below.
+   //_|pipe
+      //_?$valid2
+         //_@1
+            assign w_PIPE_Acc_a0[7:0] = PIPE_reset_a1 ? 8'b0 : PIPE_Acc_a1 + 8'b1;
+      //_@1
+         assign PIPE_prior_valid2_cnt_a1[7:0] = PIPE_reset_a2 ? 8'b0 : PIPE_prior_valid2_cnt_a2 + {7'b0, PIPE_valid2_a2};
+      //_@3
+         assign PIPE_acc_bad_a3 = PIPE_valid2_a3 && ! PIPE_reset_a3 && (PIPE_Acc_a3 != PIPE_prior_valid2_cnt_a3);
+
    //_|pipe2
       //_@0
          assign PIPE2_odd_a0 = reset ? 0 : ! PIPE2_odd_a1;
@@ -70,13 +81,8 @@ module clk_gating(input logic clk, input logic reset, input logic [15:0] cyc_cnt
       
          // Fail if either /hier[*] failed.
          assign passed = cyc_cnt > 40;
-         assign failed = | PIPE_Hier_failed_a4;
+         assign failed = (| PIPE_Hier_failed_a4) || (! reset && PIPE_acc_bad_a5);
          
 
 //_\SV
 endmodule
-
-
-// Undefine macros defined by SandPiper (in "design_gen.sv").
-`undef BOGUS_USE
-`undef WHEN

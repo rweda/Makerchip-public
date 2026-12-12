@@ -4,16 +4,16 @@
     # #{appConfig.trademarkedProductAdjective} IDE Help
     
     ## Hotkeys for Tabs
+    
     ### Editor:
     (On a Mac, use Cmd for Ctrl, except where noted, and Option for Alt.)
     - **Compile**: Ctrl-Enter (with or without Shift; the VS Code extension uses Ctrl-Shift-Enter)
-    - **Leave the editor by keyboard**: Esc, then Tab (Tab otherwise indents)
     - **Indent/Unindent**: Tab / Shift-Tab, or Ctrl-`]` / Ctrl-`[`
     - **Toggle comment**: Ctrl-`/`
     - **Move lines up/down**: Alt-↑ / Alt-↓ (with Shift to copy them)
     - **Delete line**: Shift-Ctrl-`K`
     - **Undo/Redo**: Ctrl-`Z` / Ctrl-`Y` (Shift-Cmd-`Z` on a Mac)
-    - **Multiple cursors**: Ctrl-click to add one; Ctrl-`D` to select the next occurrence
+    - **Multiple cursors**: Ctrl-click to add one; Ctrl-`D` to select the next occurrence; Shift-Ctrl-`L` to select all occurrences
     - **Column selection**: Alt-drag
     - **Search and replace**: Ctrl-`F` opens the search panel; Enter / Shift-Enter for next/previous; Esc to close
     - **Find next/previous**: Ctrl-`G` / Shift-Ctrl-`G`, or F3 / Shift-F3
@@ -23,13 +23,16 @@
     - **Minimap**: shown for long code in a wide editor; the tab at its left edge hides or shows it
     - **Vim or Emacs key bindings**: Shift-Ctrl-Alt-`K` (Ctrl even on a Mac) switches between default, Vim, and Emacs
     - **Highlight Nav-TLV lines**: click a line number, or Alt-`N` for the cursor's lines
+    
     ### NavTLV, Diagram, Waveform:
     - **Highlight**: Left-click
     - **Highlight Multiple**: Ctrl-left-click
     - **Step forward/backward**: ◀, ▶
+    
     ### Viz and Diagram:
-    - **Zoom In/Out**: Mouse-wheel
-    - **Pan**: Left-drag
+    - **Zoom In/Out**: Mouse-wheel, `+`/`-`, or the four-arrows button's +/−
+    - **Pan**: Left-drag, Shift-arrow keys, or the four-arrows button's arrows
+    
     ### Waveform:
     - **Zoom In/Out**: `+`, `-`, Shift-Mouse-wheel, or Ctlr-`]`/`[`
     - **Jump to start/end**: ▲, ▼
@@ -49,3 +52,17 @@
     **Scratchpad**: A workspace that has not been saved as a project.
     There is no way to return to a scratchpad once it is closed,
     so be sure to save it as a project and bookmark the project URL.
+    
+    ## Accessibility
+    ### Keyboard
+    - **Tabs**: on a focused tab, arrow keys choose a tab, Enter or Space opens it, Delete closes it
+    - **Arrange the layout**: Alt-Shift-`L` (Option-Shift-`L` on a Mac), or a tab bar's keyboard button
+    - **Leave the editor**: Esc, then Tab (Tab otherwise indents)
+    - **Hotkeys** (above) act on the view containing keyboard focus.
+    
+    ### Without dragging
+    - **Move a tab or divider**: double-click it, move the pointer, and click to drop it (Esc puts it back)
+    - **Pan and zoom** (Viz, Diagram): the four-arrows button's arrows and +/−
+    
+    ### Screen readers
+    - Each pane is a region named by its tabs. Compile and simulation outcomes, and saves, are announced.

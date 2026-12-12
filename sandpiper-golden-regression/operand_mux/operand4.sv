@@ -48,9 +48,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                (PIPE1_op_a_src_a4 == MEM) ? mem_data_M321H :
                                     64'b0;
          //_@4
-            assign w_PIPE1_rslt_a4[63:0] = f_ALU(PIPE1_opcode_a4, PIPE1_op_a_a4, PIPE1_op_b_a4);
-
-
-// Undefine macros defined by SandPiper (in "operand4_gen.sv").
-`undef BOGUS_USE
+            assign PIPE1_rslt_a4[63:0] = f_ALU(PIPE1_opcode_a4, PIPE1_op_a_a4, PIPE1_op_b_a4);
          //...

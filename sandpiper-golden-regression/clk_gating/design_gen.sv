@@ -2,20 +2,71 @@
 // Redwood EDA, LLC does not claim intellectual property rights to this file and provides no warranty regarding its correctness or quality.
 
 
-// For silencing unused signal messages.
-`define BOGUS_USE(ignore)
-
-
-// For X injection on assignments, disabled by SYNTHESIS (or the deprecated SP_PHYS).
-`ifdef WHEN
-   $warning("WHEN macro redefined.");
-`endif
-`ifdef SP_PHYS
-   `define WHEN(valid_sig)
-`elsif SYNTHESIS
-   `define WHEN(valid_sig)
+// SandPiper header (sandpiper.vh, which documents it), inlined without comments for this encapsulated project.
+`ifndef SANDPIPER_VH
+`define SANDPIPER_VH
+`define SP__HEADER_1
+`define SP__STRINGIFY(text) `"text`"
+`ifdef SYNTHESIS
+   `define SP__NO_XINJ
+   `define SP__CONFIG synthesis
+`elsif SP_PHYS
+   `define SP__NO_XINJ
+   `define SP__CONFIG the physical model (SP_PHYS)
+`elsif FORMAL
+   `define SP__CONFIG formal verification (FORMAL)
 `else
-   `define WHEN(valid_sig) !valid_sig ? 'x :
+   `define SP__SIM
+   `define SP__CONFIG simulation
+`endif
+`ifdef SP__NO_XINJ
+   `define SP__GATING_OVERRIDE 1'b0
+   `define SP__CONFIG_XINJ no X-injection
+`else
+   `define SP__GATING_OVERRIDE 1'b1
+   `define SP__CONFIG_XINJ X-injection (overriding pipesignal clock gating/enabling)
+`endif
+`ifdef SP_UNASSIGNED_VALUE
+   `define SP__UNASSIGNED(width, rand) {width{1'b`SP_UNASSIGNED_VALUE}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED unassigned signals from SP_UNASSIGNED_VALUE
+`elsif SP__SIM
+   `define SP__UNASSIGNED(width, rand) rand
+   `define SP__RANDOM ($random() ^ {31'b0, clk})
+   `define SP__CONFIG_UNASSIGNED random values for unassigned signals
+`else
+   `define SP__ERROR_UNASSIGNED
+   `define SP__UNASSIGNED(width, rand) {width{1'bx}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED errors for unassigned signals (see SP_UNASSIGNED_VALUE)
+`endif
+`ifdef SP_NO_DEBUG_SIGS
+   `define SP__CONFIG_DEBUG no debug signals
+`else
+   `define SP__CONFIG_DEBUG debug signals
+`endif
+`ifdef WHEN
+   !!!ERROR: WHEN macro already defined
+`else
+   `ifdef SP__NO_XINJ
+      `define WHEN(valid_sig)
+   `else
+      `define WHEN(valid_sig) !valid_sig ? 'x :
+   `endif
+`endif
+`define BOGUS_USE(ignore)
+`endif
+
+
+`ifndef SP__HEADER_1
+   $error("SandPiper: The SandPiper header (sandpiper.vh) in effect is not the one this file was generated with (revision 1).  SandPiper output compiled together must have the same header (as from the same SandPiper version), and, for a non-default project, that of the sandpiper.vh on the include path.");
+`endif
+
+
+`ifndef SYNTHESIS
+   `ifndef SP_QUIET
+      $info(`SP__STRINGIFY(SandPiper configuration: `SP__CONFIG; `SP__CONFIG_XINJ.));
+   `endif
 `endif
 
 
@@ -26,22 +77,39 @@ genvar hier;
 // Signals declared top-level.
 //
 
+// For |pipe$Acc.
+logic [7:0] w_PIPE_Acc_a0;
+logic [7:0] PIPE_Acc_a1;
+logic [7:0] PIPE_Acc_a2;
+logic [7:0] PIPE_Acc_a3;
+
 // For |pipe$State.
 logic [7:0] w_PIPE_State_a1;
 logic [7:0] PIPE_State_a2;
 logic [7:0] PIPE_State_a3;
 logic [7:0] PIPE_State_a4;
 
+// For |pipe$acc_bad.
+logic PIPE_acc_bad_a3;
+logic PIPE_acc_bad_a4;
+logic PIPE_acc_bad_a5;
+
 // For |pipe$bar.
 logic [7:0] w_PIPE_bar_a4 /* without X injection for "when" condition */;
 logic [7:0] PIPE_bar_a4;
 
 // For |pipe$cnt.
-logic [7:0] w_PIPE_cnt_a0;
+logic [7:0] w_PIPE_cnt_a0 /* without X injection for "when" condition */;
+logic [7:0] PIPE_cnt_a0;
 logic [7:0] PIPE_cnt_a1;
 logic [7:0] PIPE_cnt_a2;
 logic [7:0] PIPE_cnt_a3;
 logic [7:0] PIPE_cnt_a4;
+
+// For |pipe$prior_valid2_cnt.
+logic [7:0] PIPE_prior_valid2_cnt_a1;
+logic [7:0] PIPE_prior_valid2_cnt_a2;
+logic [7:0] PIPE_prior_valid2_cnt_a3;
 
 // For |pipe$reset.
 logic PIPE_reset_a0;
@@ -126,6 +194,9 @@ logic [7:0] PIPE2_Copy_eight_a3;
 //
 
 // Clock signals.
+logic clkF_PIPE_valid2_a2 ;
+logic clkF_PIPE_valid2_a3 ;
+logic clkF_PIPE_valid2_a4 ;
 logic clkF_PIPE_valid_a3 ;
 logic clkF_PIPE_valid_a4 ;
 logic clkF_PIPE_valid_a5 ;
@@ -155,18 +226,33 @@ logic clkF_PIPE2_odd_a4 ;
    // Scope: |pipe
    //
 
+      // Staging of $Acc.
+      always_ff @(posedge clkF_PIPE_valid2_a2) PIPE_Acc_a1[7:0] <= w_PIPE_Acc_a0[7:0];
+      always_ff @(posedge clkF_PIPE_valid2_a3) PIPE_Acc_a2[7:0] <= PIPE_Acc_a1[7:0];
+      always_ff @(posedge clkF_PIPE_valid2_a4) PIPE_Acc_a3[7:0] <= PIPE_Acc_a2[7:0];
+
       // Staging of $State.
       always_ff @(posedge clkF_PIPE_valid_a3) PIPE_State_a2[7:0] <= w_PIPE_State_a1[7:0];
       always_ff @(posedge clkF_PIPE_valid_a4) PIPE_State_a3[7:0] <= PIPE_State_a2[7:0];
       always_ff @(posedge clkF_PIPE_valid_a5) PIPE_State_a4[7:0] <= PIPE_State_a3[7:0];
 
+      // Staging of $acc_bad.
+      always_ff @(posedge clk) PIPE_acc_bad_a4 <= PIPE_acc_bad_a3;
+      always_ff @(posedge clk) PIPE_acc_bad_a5 <= PIPE_acc_bad_a4;
+
       // Inject X when invalid.
       assign PIPE_bar_a4 = `WHEN(PIPE_valid_a4) w_PIPE_bar_a4;
+      // Inject X when invalid.
+      assign PIPE_cnt_a0 = `WHEN(PIPE_valid_a0) w_PIPE_cnt_a0;
       // Staging of $cnt.
-      always_ff @(posedge clkP_PIPE_valid_a1) PIPE_cnt_a1[7:0] <= w_PIPE_cnt_a0[7:0];
+      always_ff @(posedge clkP_PIPE_valid_a1) PIPE_cnt_a1[7:0] <= PIPE_cnt_a0[7:0];
       always_ff @(posedge clkP_PIPE_valid_a2) PIPE_cnt_a2[7:0] <= PIPE_cnt_a1[7:0];
       always_ff @(posedge clkP_PIPE_valid_a3) PIPE_cnt_a3[7:0] <= PIPE_cnt_a2[7:0];
       always_ff @(posedge clkP_PIPE_valid_a4) PIPE_cnt_a4[7:0] <= PIPE_cnt_a3[7:0];
+
+      // Staging of $prior_valid2_cnt.
+      always_ff @(posedge clk) PIPE_prior_valid2_cnt_a2[7:0] <= PIPE_prior_valid2_cnt_a1[7:0];
+      always_ff @(posedge clk) PIPE_prior_valid2_cnt_a3[7:0] <= PIPE_prior_valid2_cnt_a2[7:0];
 
       // Staging of $reset.
       always_ff @(posedge clk) PIPE_reset_a1 <= PIPE_reset_a0;
@@ -270,19 +356,22 @@ logic clkF_PIPE2_odd_a4 ;
    // Scope: |pipe
    //
 
-      clk_gate gen_clkF_PIPE_valid_a3(clkF_PIPE_valid_a3, clk, PIPE_valid_a2, 1'b1, 1'b0);
-      clk_gate gen_clkF_PIPE_valid_a4(clkF_PIPE_valid_a4, clk, PIPE_valid_a3, 1'b1, 1'b0);
-      clk_gate gen_clkF_PIPE_valid_a5(clkF_PIPE_valid_a5, clk, PIPE_valid_a4, 1'b1, 1'b0);
-      clk_gate gen_clkP_PIPE_valid_a1(clkP_PIPE_valid_a1, clk, 1'b1, (PIPE_valid_a0 ? 1'b1 : 1'bx), 1'b0);
-      clk_gate gen_clkP_PIPE_valid_a2(clkP_PIPE_valid_a2, clk, 1'b1, (PIPE_valid_a1 ? 1'b1 : 1'bx), 1'b0);
-      clk_gate gen_clkP_PIPE_valid_a3(clkP_PIPE_valid_a3, clk, 1'b1, (PIPE_valid_a2 ? 1'b1 : 1'bx), 1'b0);
-      clk_gate gen_clkP_PIPE_valid_a4(clkP_PIPE_valid_a4, clk, 1'b1, (PIPE_valid_a3 ? 1'b1 : 1'bx), 1'b0);
+      clk_gate gen_clkF_PIPE_valid2_a2(clkF_PIPE_valid2_a2, clk, PIPE_valid2_a1, 1'b1, `SP__GATING_OVERRIDE);
+      clk_gate gen_clkF_PIPE_valid2_a3(clkF_PIPE_valid2_a3, clk, PIPE_valid2_a2, 1'b1, `SP__GATING_OVERRIDE);
+      clk_gate gen_clkF_PIPE_valid2_a4(clkF_PIPE_valid2_a4, clk, PIPE_valid2_a3, 1'b1, `SP__GATING_OVERRIDE);
+      clk_gate gen_clkF_PIPE_valid_a3(clkF_PIPE_valid_a3, clk, PIPE_valid_a2, 1'b1, `SP__GATING_OVERRIDE);
+      clk_gate gen_clkF_PIPE_valid_a4(clkF_PIPE_valid_a4, clk, PIPE_valid_a3, 1'b1, `SP__GATING_OVERRIDE);
+      clk_gate gen_clkF_PIPE_valid_a5(clkF_PIPE_valid_a5, clk, PIPE_valid_a4, 1'b1, `SP__GATING_OVERRIDE);
+      clk_gate gen_clkP_PIPE_valid_a1(clkP_PIPE_valid_a1, clk, 1'b1, PIPE_valid_a0, `SP__GATING_OVERRIDE);
+      clk_gate gen_clkP_PIPE_valid_a2(clkP_PIPE_valid_a2, clk, 1'b1, PIPE_valid_a1, `SP__GATING_OVERRIDE);
+      clk_gate gen_clkP_PIPE_valid_a3(clkP_PIPE_valid_a3, clk, 1'b1, PIPE_valid_a2, `SP__GATING_OVERRIDE);
+      clk_gate gen_clkP_PIPE_valid_a4(clkP_PIPE_valid_a4, clk, 1'b1, PIPE_valid_a3, `SP__GATING_OVERRIDE);
 
       //
       // Scope: /hier[1:0]
       //
       for (hier = 0; hier <= 1; hier++) begin : L1clk_PIPE_Hier
-         clk_gate gen_clkF_PIPE_Hier_g0_valid2_a5(clkF_PIPE_Hier_g0_valid2_a5[hier], clk, PIPE_Hier_g0_valid2_a4[hier], 1'b1, 1'b0);
+         clk_gate gen_clkF_PIPE_Hier_g0_valid2_a5(clkF_PIPE_Hier_g0_valid2_a5[hier], clk, PIPE_Hier_g0_valid2_a4[hier], 1'b1, `SP__GATING_OVERRIDE);
       end
 
 
@@ -290,7 +379,7 @@ logic clkF_PIPE2_odd_a4 ;
    // Scope: |pipe2
    //
 
-      clk_gate gen_clkF_PIPE2_odd_a1(clkF_PIPE2_odd_a1, clk, PIPE2_odd_a0, 1'b1, 1'b0);
-      clk_gate gen_clkF_PIPE2_odd_a4(clkF_PIPE2_odd_a4, clk, PIPE2_odd_a3, 1'b1, 1'b0);
+      clk_gate gen_clkF_PIPE2_odd_a1(clkF_PIPE2_odd_a1, clk, PIPE2_odd_a0, 1'b1, `SP__GATING_OVERRIDE);
+      clk_gate gen_clkF_PIPE2_odd_a4(clkF_PIPE2_odd_a4, clk, PIPE2_odd_a3, 1'b1, `SP__GATING_OVERRIDE);
 
 

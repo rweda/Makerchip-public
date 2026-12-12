@@ -74,7 +74,7 @@ await ide.api.openThirdPartyView(
 #### Iframe content (`contentType: "iframe"`)
 
 ```typescript
-{ contentUrl: string }
+{ contentUrl: string, persistentStorage?: boolean }
 // or
 { sourceUrl: string, rewriteRelativeUrls?: boolean }
 ```
@@ -88,6 +88,13 @@ await ide.api.openThirdPartyView(
   navigate the IDE's top window, and a `blob:` view runs at an opaque (`null`) origin. A `data:`
   or `blob:` page inherits the IDE's Content Security Policy, which allows inline and `https:`
   scripts.
+  In Chromium-based browsers (including VS Code), the frame is private by default (a `credentialless`
+  iframe): the page starts without cookies, and its `localStorage`, IndexedDB and cookies last only
+  until the IDE page closes. This keeps sites, and the ad networks on them, from storing cookies
+  under Makerchip's site. Other browsers already block or partition third-party cookies. (See `persistentStorage` below.)
+- **`persistentStorage`** — with `contentUrl`: frame the page with its usual cookies and storage,
+  e.g. so a user stays signed in to it, or it keeps state across sessions. Chromium only (elsewhere,
+  the browser's own third-party cookie rules apply either way).
 - **`sourceUrl`** — instead of `contentUrl`: the URL of an HTML *file* that is not served as a
   page, such as one on `raw.githubusercontent.com` (which serves it as `text/plain`). The IDE
   fetches it (through its CORS proxy if need be) and frames it from a `blob:` URL, so the view
@@ -131,6 +138,8 @@ persisted, renderer-independent configuration:
 {
   // Transient (affect this open call only; NOT persisted):
   background?: boolean,        // default false — if true, do not activate immediately
+  focus?: boolean,             // default false — if true (and not background), move keyboard
+                               //   focus to the view; for opens the user asked for
   nonTransferrable?: boolean,  // default false — if true, construction data is not stored
                                //   (saves memory; view cannot be recovered via getLayoutState())
 

@@ -52,7 +52,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    //_|inst
       //_?$valid
          //_@3
-            assign w_INST_op_a_a3[63:0] =
+            assign INST_op_a_a3[63:0] =
                (INST_op_a_src_a3 == IMM) ? INST_imm_data_a3    :
                (INST_op_a_src_a3 == BYP) ? INST_rslt_a4     :
                (INST_op_a_src_a3 == REG) ? INST_reg_data_a5 :
@@ -61,8 +61,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
          //_@4
             assign INST_rslt_a4[63:0] = f_ALU(INST_opcode_a4, INST_op_a_a4, INST_op_b_a4);
-
-
-// Undefine macros defined by SandPiper (in "operand3_gen.sv").
-`undef BOGUS_USE
       //...

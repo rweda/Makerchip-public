@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --noline --xinj --xclk --compiler=modelsim -p default --outdir=run/gen/bank -i run/gen/bank/bank_tb.m4out.tlv -o bank_tb.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --noline --clkGate --compiler=modelsim -p default --outdir=run/gen/bank -i run/gen/bank/bank_tb.m4out.tlv -o bank_tb.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):

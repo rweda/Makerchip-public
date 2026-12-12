@@ -52,20 +52,71 @@ module ring (
 // Redwood EDA, LLC does not claim intellectual property rights to this file and provides no warranty regarding its correctness or quality.
 
 
-// For silencing unused signal messages.
-`define BOGUS_USE(ignore)
-
-
-// For X injection on assignments, disabled by SYNTHESIS (or the deprecated SP_PHYS).
-`ifdef WHEN
-   $warning("WHEN macro redefined.");
-`endif
-`ifdef SP_PHYS
-   `define WHEN(valid_sig)
-`elsif SYNTHESIS
-   `define WHEN(valid_sig)
+// SandPiper header (sandpiper.vh, which documents it), inlined without comments for this encapsulated project.
+`ifndef SANDPIPER_VH
+`define SANDPIPER_VH
+`define SP__HEADER_1
+`define SP__STRINGIFY(text) `"text`"
+`ifdef SYNTHESIS
+   `define SP__NO_XINJ
+   `define SP__CONFIG synthesis
+`elsif SP_PHYS
+   `define SP__NO_XINJ
+   `define SP__CONFIG the physical model (SP_PHYS)
+`elsif FORMAL
+   `define SP__CONFIG formal verification (FORMAL)
 `else
-   `define WHEN(valid_sig) !valid_sig ? 'x :
+   `define SP__SIM
+   `define SP__CONFIG simulation
+`endif
+`ifdef SP__NO_XINJ
+   `define SP__GATING_OVERRIDE 1'b0
+   `define SP__CONFIG_XINJ no X-injection
+`else
+   `define SP__GATING_OVERRIDE 1'b1
+   `define SP__CONFIG_XINJ X-injection (overriding pipesignal clock gating/enabling)
+`endif
+`ifdef SP_UNASSIGNED_VALUE
+   `define SP__UNASSIGNED(width, rand) {width{1'b`SP_UNASSIGNED_VALUE}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED unassigned signals from SP_UNASSIGNED_VALUE
+`elsif SP__SIM
+   `define SP__UNASSIGNED(width, rand) rand
+   `define SP__RANDOM ($random() ^ {31'b0, clk})
+   `define SP__CONFIG_UNASSIGNED random values for unassigned signals
+`else
+   `define SP__ERROR_UNASSIGNED
+   `define SP__UNASSIGNED(width, rand) {width{1'bx}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED errors for unassigned signals (see SP_UNASSIGNED_VALUE)
+`endif
+`ifdef SP_NO_DEBUG_SIGS
+   `define SP__CONFIG_DEBUG no debug signals
+`else
+   `define SP__CONFIG_DEBUG debug signals
+`endif
+`ifdef WHEN
+   !!!ERROR: WHEN macro already defined
+`else
+   `ifdef SP__NO_XINJ
+      `define WHEN(valid_sig)
+   `else
+      `define WHEN(valid_sig) !valid_sig ? 'x :
+   `endif
+`endif
+`define BOGUS_USE(ignore)
+`endif
+
+
+`ifndef SP__HEADER_1
+   $error("SandPiper: The SandPiper header (sandpiper.vh) in effect is not the one this file was generated with (revision 1).  SandPiper output compiled together must have the same header (as from the same SandPiper version), and, for a non-default project, that of the sandpiper.vh on the include path.");
+`endif
+
+
+`ifndef SYNTHESIS
+   `ifndef SP_QUIET
+      $info(`SP__STRINGIFY(SandPiper configuration: `SP__CONFIG; `SP__CONFIG_XINJ; `SP__CONFIG_DEBUG.));
+   `endif
 `endif
 
 
@@ -102,9 +153,6 @@ logic [RING_STOPS-1:0] Stop_FO_trans_avail_a0;
 
 // For >stop|fo$trans_valid.
 logic [RING_STOPS-1:0] Stop_FO_trans_valid_a0;
-
-// Clock signals.
-logic clkP_Stop_FO_trans_valid_a1 [RING_STOPS-1:0];
 
 //
 // Scope: >stop|fo>entry[(6)-1:0]
@@ -313,9 +361,6 @@ logic [RING_STOPS-1:0] Stop_OUTPIPE_trans_valid_a0;
 logic [RING_STOPS-1:0] Stop_OUTPIPE_trans_valid_a1;
 logic [RING_STOPS-1:0] Stop_OUTPIPE_trans_valid_a2;
 
-// Clock signals.
-logic clkP_Stop_OUTPIPE_trans_valid_a2 [RING_STOPS-1:0];
-
 //
 // Scope: >stop|rg
 //
@@ -346,9 +391,6 @@ logic [RING_STOPS-1:0] Stop_RG_passed_on_a1;
 logic [RING_STOPS-1:0] Stop_RG_valid_a0;
 logic [RING_STOPS-1:0] Stop_RG_valid_a1;
 
-// Clock signals.
-logic clkP_Stop_RG_valid_a2 [RING_STOPS-1:0];
-
 //
 // Scope: |reset
 //
@@ -372,14 +414,14 @@ logic RESET_reset_a2;
          // Inject X when invalid.
          assign Stop_FO_data_a0[stop] = `WHEN(Stop_FO_trans_valid_a0[stop]) w_Stop_FO_data_a0[stop];
          // Staging of $data.
-         always_ff @(posedge clkP_Stop_FO_trans_valid_a1[stop]) Stop_FO_data_a1[stop][7:0] <= Stop_FO_data_a0[stop][7:0];
+         always_ff @(posedge clk) if (Stop_FO_trans_valid_a0[stop] || `SP__GATING_OVERRIDE) Stop_FO_data_a1[stop][7:0] <= Stop_FO_data_a0[stop][7:0];
 
          // Inject X when invalid.
          assign Stop_FO_dest_a0[stop] = `WHEN(Stop_FO_trans_valid_a0[stop]) w_Stop_FO_dest_a0[stop];
          // Inject X when invalid.
          assign Stop_FO_parity_a0[stop] = `WHEN(Stop_FO_trans_valid_a0[stop]) w_Stop_FO_parity_a0[stop];
          // Staging of $parity.
-         always_ff @(posedge clkP_Stop_FO_trans_valid_a1[stop]) Stop_FO_parity_a1[stop] <= Stop_FO_parity_a0[stop];
+         always_ff @(posedge clk) if (Stop_FO_trans_valid_a0[stop] || `SP__GATING_OVERRIDE) Stop_FO_parity_a1[stop] <= Stop_FO_parity_a0[stop];
 
 
          //
@@ -456,12 +498,12 @@ logic RESET_reset_a2;
          // Inject X when invalid.
          assign Stop_OUTPIPE_data_a1[stop] = `WHEN(Stop_OUTPIPE_trans_valid_a1[stop]) w_Stop_OUTPIPE_data_a1[stop];
          // Staging of $data.
-         always_ff @(posedge clkP_Stop_OUTPIPE_trans_valid_a2[stop]) Stop_OUTPIPE_data_a2[stop][7:0] <= Stop_OUTPIPE_data_a1[stop][7:0];
+         always_ff @(posedge clk) if (Stop_OUTPIPE_trans_valid_a1[stop] || `SP__GATING_OVERRIDE) Stop_OUTPIPE_data_a2[stop][7:0] <= Stop_OUTPIPE_data_a1[stop][7:0];
 
          // Inject X when invalid.
          assign Stop_OUTPIPE_parity_a1[stop] = `WHEN(Stop_OUTPIPE_trans_valid_a1[stop]) w_Stop_OUTPIPE_parity_a1[stop];
          // Staging of $parity.
-         always_ff @(posedge clkP_Stop_OUTPIPE_trans_valid_a2[stop]) Stop_OUTPIPE_parity_a2[stop] <= Stop_OUTPIPE_parity_a1[stop];
+         always_ff @(posedge clk) if (Stop_OUTPIPE_trans_valid_a1[stop] || `SP__GATING_OVERRIDE) Stop_OUTPIPE_parity_a2[stop] <= Stop_OUTPIPE_parity_a1[stop];
 
          // Staging of $trans_valid.
          always_ff @(posedge clk) Stop_OUTPIPE_trans_valid_a1[stop] <= Stop_OUTPIPE_trans_valid_a0[stop];
@@ -476,7 +518,7 @@ logic RESET_reset_a2;
          // Inject X when invalid.
          assign Stop_RG_data_a1[stop] = `WHEN(Stop_RG_valid_a1[stop]) w_Stop_RG_data_a1[stop];
          // Staging of $data.
-         always_ff @(posedge clkP_Stop_RG_valid_a2[stop]) Stop_RG_data_a2[stop][7:0] <= Stop_RG_data_a1[stop][7:0];
+         always_ff @(posedge clk) if (Stop_RG_valid_a1[stop] || `SP__GATING_OVERRIDE) Stop_RG_data_a2[stop][7:0] <= Stop_RG_data_a1[stop][7:0];
 
          // Staging of $dest.
          always_ff @(posedge clk) Stop_RG_dest_a1[stop][RING_STOPS_WIDTH-1:0] <= Stop_RG_dest_a0[stop][RING_STOPS_WIDTH-1:0];
@@ -484,7 +526,7 @@ logic RESET_reset_a2;
          // Inject X when invalid.
          assign Stop_RG_parity_a1[stop] = `WHEN(Stop_RG_valid_a1[stop]) w_Stop_RG_parity_a1[stop];
          // Staging of $parity.
-         always_ff @(posedge clkP_Stop_RG_valid_a2[stop]) Stop_RG_parity_a2[stop] <= Stop_RG_parity_a1[stop];
+         always_ff @(posedge clk) if (Stop_RG_valid_a1[stop] || `SP__GATING_OVERRIDE) Stop_RG_parity_a2[stop] <= Stop_RG_parity_a1[stop];
 
          // Staging of $pass_on.
          always_ff @(posedge clk) Stop_RG_pass_on_a1[stop] <= Stop_RG_pass_on_a0[stop];
@@ -510,47 +552,13 @@ logic RESET_reset_a2;
 
 
 
-//
-// Gated clocks.
-//
-
-
-
-   //
-   // Scope: >stop[RING_STOPS-1:0]
-   //
-   for (stop = 0; stop <= RING_STOPS-1; stop++) begin : L1clk_Stop
-
-      //
-      // Scope: |fo
-      //
-
-         clk_gate gen_clkP_Stop_FO_trans_valid_a1(clkP_Stop_FO_trans_valid_a1[stop], clk, 1'b1, (Stop_FO_trans_valid_a0[stop] ? 1'b1 : 1'bx), 1'b0);
-
-
-      //
-      // Scope: |outpipe
-      //
-
-         clk_gate gen_clkP_Stop_OUTPIPE_trans_valid_a2(clkP_Stop_OUTPIPE_trans_valid_a2[stop], clk, 1'b1, (Stop_OUTPIPE_trans_valid_a1[stop] ? 1'b1 : 1'bx), 1'b0);
-
-
-      //
-      // Scope: |rg
-      //
-
-         clk_gate gen_clkP_Stop_RG_valid_a2(clkP_Stop_RG_valid_a2[stop], clk, 1'b1, (Stop_RG_valid_a1[stop] ? 1'b1 : 1'bx), 1'b0);
-
-   end
-
-
-
 
 //
 // Debug Signals
 //
 
 `ifndef SYNTHESIS
+`ifndef SP_NO_DEBUG_SIGS
    /* verilator lint_save */ /* verilator lint_off UNUSED */
    if (1) begin : DEBUG_SIGS
 
@@ -775,6 +783,7 @@ logic RESET_reset_a2;
    end
    /* verilator lint_restore */
 
+`endif
 `endif
 // ---------- Generated Code Ends ----------
 `line 49 "ring.m4out.tlv"
@@ -1007,8 +1016,3 @@ logic RESET_reset_a2;
 //_\SV
 
 endmodule
-
-
-// Undefine macros defined by SandPiper.
-`undef BOGUS_USE
-`undef WHEN

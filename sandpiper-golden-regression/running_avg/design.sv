@@ -108,8 +108,3 @@ module top(input logic clk, logic reset, output logic passed, output logic faile
 
 //_\SV
 endmodule
-
-
-// Undefine macros defined by SandPiper (in "design_gen.sv").
-`undef BOGUS_USE
-`undef WHEN

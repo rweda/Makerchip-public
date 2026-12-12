@@ -4,6 +4,18 @@ Version history for the Makerchip Plugin API, tracked by the static
 `IdePlugin.version` property. The API follows semantic versioning: the major
 version is bumped for breaking (backward-incompatible) changes.
 
+## 2.3.0
+
+The IDE now asks the user to accept the Makerchip Terms of Service and Privacy Policy when it would
+first send their code to Makerchip (the first compile, other than of the default code, unmodified),
+not on load. `compile()` waits for the answer, and rejects if the user cancels. Passing
+`termsAcceptedAt` remains the way to tell the IDE that the user has already accepted.
+
+Iframe views are now private by default, in Chromium-based browsers (including VS Code): the page
+starts without cookies, and its storage is discarded when the IDE page closes, so a page can't keep
+you signed in or remember state across sessions. The new `persistentStorage` content parameter opts
+out (see [Third-Party View API](Third_Party_View_API.md#iframe-content-contenttype-iframe)).
+
 ## 2.2.0
 
 External waveforms: `loadVcd()` loads a VCD trace (e.g. from simulating a non-TL-Verilog model) and locks

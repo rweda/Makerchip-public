@@ -2,11 +2,12 @@
 // Redwood EDA, LLC does not claim intellectual property rights to this file and provides no warranty regarding its correctness or quality.
 
 
-// For silencing unused signal messages.
-`define BOGUS_USE(ignore)
-
-
 `include "sandpiper_gen.vh"
+
+
+`ifndef SP__HEADER_1
+   !!!ERROR: SandPiper header (sandpiper.vh) revision mismatch.  SandPiper output compiled together must have the same header.
+`endif
 
 
 
@@ -43,6 +44,7 @@ wire DEFAULT_reset_a0;
 //
 
 `ifndef SYNTHESIS
+`ifndef SP_NO_DEBUG_SIGS
 generate
 
    /* verilator lint_save */ /* verilator lint_off UNUSED */
@@ -64,4 +66,5 @@ generate
    /* verilator lint_restore */
 
 endgenerate
+`endif
 `endif

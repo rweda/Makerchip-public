@@ -35,12 +35,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       //_?$valid1
          //_>tmp2
             //_@1
-               assign CONDITIONS_Tmp2_valid2_a1 = 1'b0;
+               assign CONDITIONS_Tmp2_valid2_a1 = `WHEN(CONDITIONS_valid1_a1) 1'b0;
             //_?$valid2
                //_@1
-                  assign w_CONDITIONS_Tmp2_in_a1 = 1'b0;
+                  assign CONDITIONS_Tmp2_in_a1 = `WHEN(CONDITIONS_Tmp2_g0_valid2_a1) 1'b0;
                //_@3
-                  assign w_CONDITIONS_Tmp2_conditioned_a3 = CONDITIONS_Tmp2_in_a3;
+                  assign CONDITIONS_Tmp2_conditioned_a3 = `WHEN(CONDITIONS_Tmp2_g0_valid2_a3) CONDITIONS_Tmp2_in_a3;
    for (core = 0; core <= 1; core++) begin : L1_Core //_>core
 
       // For >inst|pipe1$valid.
@@ -56,7 +56,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
          logic L2_PIPE1_foo2_a1;
 
          // For |pipe1$op_a.
-         logic [63:0] w_L2_PIPE1_op_a_a3,
+         logic [63:0] L2_PIPE1_op_a_a3,
                       L2_PIPE1_op_a_a4;
 
          // For |pipe1$reg_data.
@@ -81,7 +81,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                
             //_?$valid
                //_@3
-                  assign w_L2_PIPE1_op_a_a3[63:0] =
+                  assign L2_PIPE1_op_a_a3[63:0] = `WHEN(L1_Inst_PIPE1_valid_a3[inst])
                      (Core_Inst_PIPE1_op_a_src_a3[core][inst] == IMM) ? Core_Inst_PIPE1_imm_data_a3[core][inst]    :
                      (Core_Inst_PIPE1_op_a_src_a3[core][inst] == BYP) ? L2_PIPE1_rslt_a4     :
                      (Core_Inst_PIPE1_op_a_src_a3[core][inst] == REG) ? L2_PIPE1_reg_data_a5 :
@@ -105,9 +105,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             //
             //_?$valid
                //_@4
-                  assign L2_PIPE1_rslt_a4[63:0] = f_ALU(Core_Inst_PIPE1_opcode_a4[core][inst], L2_PIPE1_op_a_a4, Core_Inst_PIPE1_op_b_a4[core][inst]);
+                  assign L2_PIPE1_rslt_a4[63:0] = `WHEN(L1_Inst_PIPE1_valid_a4[inst]) f_ALU(Core_Inst_PIPE1_opcode_a4[core][inst], L2_PIPE1_op_a_a4, Core_Inst_PIPE1_op_b_a4[core][inst]);
                //_@5
-                  assign L2_PIPE1_reg_data_a5[63:0] = ...;
+                  assign L2_PIPE1_reg_data_a5[63:0] = `WHEN(L1_Inst_PIPE1_valid_a5[inst]) ...;
          //_|pipe2
             //_@5
                assign {L2_PIPE2_rslt_a5[63:0]} = {L2_PIPE1_rslt_a5};
@@ -146,7 +146,3 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    
 
              
-
-
-// Undefine macros defined by SandPiper (in "beh_hier_gen.sv").
-`undef BOGUS_USE

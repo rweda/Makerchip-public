@@ -54,6 +54,8 @@
 constructor no longer returns a Promise (breaking change from 1.x).
 2.1.0: &quot;pane&quot; methods and layout-state keys renamed to &quot;view&quot; (old names deprecated).
 2.2.0: external VCD loading (loadVcd, unlockVcd, getWaveformStatus).
+2.3.0: iframe views are private by default (contentParams.persistentStorage opts out); terms are
+asked at the first compile of code other than the default, not on load.
 
         </dd>
         <dt id='API_METHODS-property'>
@@ -199,7 +201,7 @@ are described as &quot;Public API method to...&quot; in their descriptions.
       <a href='#openView-dynamic'>
         #
 (Promise&lt;boolean&gt;)
-<b>openView</b><span>(name, background = false)</span>
+<b>openView</b><span>(name, background = false, focus = false)</span>
       </a>
     </span>
     <span class='desc'>
@@ -735,7 +737,7 @@ Note that contruction should be done via the <code>create()</code> factory, whic
         )
       </span>
       &mdash;
-      <span class='desc'>ISO time at which the user accepted the Makerchip Terms of Service and Privacy Policy. By passing it, you attest that they did (Terms of Service, section 6). Unless it is no earlier than both documents&#39; last revision, the IDE asks the user to accept them, and reports a new acceptance via {#onTermsAccepted}. </span>
+      <span class='desc'>ISO time at which the user accepted the Makerchip Terms of Service and Privacy Policy. By passing it, you attest that they did (Terms of Service, section 6). Unless it is no earlier than both documents&#39; last revision, the IDE asks the user to accept them before sending their code to Makerchip (at the first compile, other than of the default code, unmodified), and reports a new acceptance via {#onTermsAccepted}. </span>
     </li>
   </ul>
 </div>
@@ -764,7 +766,7 @@ Note that contruction should be done via the <code>create()</code> factory, whic
         )
       </span>
       &mdash;
-      <span class='desc'>(optional) TL-Verilog source to compile. A String compiles a single top file. An Object of the form <code>{files, top}</code> compiles multiple files, where <code>files</code> maps relative path -&gt; contents and <code>top</code> names the entry file (default &quot;top.tlv&quot;); sibling files referenced via <code>m4_include</code> are resolved by their relative path. If not provided, retrieves code from the editor. Required (in either form) when using hasEditor: false mode. </span>
+      <span class='desc'>(optional) TL-Verilog source to compile. A String compiles a single top file. An Object of the form <code>{files, top}</code> compiles multiple files, where <code>files</code> maps relative path -&gt; contents and <code>top</code> names the entry file (default &quot;top.tlv&quot;); sibling files referenced via <code>m4_include</code> are resolved by their relative path. If not provided, retrieves code from the editor. Required (in either form) when using hasEditor: false mode. Unless the user has accepted the Makerchip terms (see the <code>termsAcceptedAt</code> option), the IDE asks them first, and the returned Promise rejects if they cancel. </span>
     </li>
     <li>
       <span class='name'>opts</span>
@@ -943,7 +945,7 @@ If the code hasn&#39;t changed since that generation, the method returns null fo
     <p class='signature' id='openView-dynamic'>
       #
 (Promise&lt;boolean&gt;)
-<b>openView</b><span>(name, background = false)</span>
+<b>openView</b><span>(name, background = false, focus = false)</span>
       <br>
     </p>
     <div class='docstring'>
@@ -979,6 +981,16 @@ Static views include documentation, tutorials, and reference materials.</p><p>Av
       </span>
       &mdash;
       <span class='desc'>Whether to open in background without activating (optional, defaults to false) </span>
+    </li>
+    <li>
+      <span class='name'>focus</span>
+      <span class='type'>
+        (
+          <tt>Boolean</tt>
+        )
+      </span>
+      &mdash;
+      <span class='desc'>Whether to move keyboard focus to the view (optional, defaults to false). Pass true when the user asked for the view (e.g. from a menu), so keyboard and screen-reader users land in it; not for opens the user didn&#39;t initiate, which would take focus from what they&#39;re doing. </span>
     </li>
   </ul>
   <h3>Returns:</h3>
@@ -1070,7 +1082,8 @@ views (based on sanitized HTML ID). Uniquification appends +# or -#</p><p>Third-
 include full creation data and can be automatically recreated. Non-recoverable views
 are tracked with null (position visible, but can&#39;t be recreated if not present).</p><pre><code>                    except an iframe view may give `sourceUrl` instead) @option contentParams {String} sourceUrl iframe only: an HTML file not served as a page (e.g. on
                     raw.githubusercontent.com), fetched and framed at an opaque origin @option contentParams {Boolean} rewriteRelativeUrls With `sourceUrl`: resolve relative URLs
-                    (see `doc-src/plugin/Third_Party_View_API.md`)
+                    (see `doc-src/plugin/Third_Party_View_API.md`) @option contentParams {Boolean} persistentStorage iframe only: give the page its usual cookies and
+                    storage (see `doc-src/plugin/Third_Party_View_API.md`)
 Recoverable views retain the contentParams and can provide it in layout state (see `getLayoutState()`)
 to enable automatic recreation in another IDE instance.
 </code></pre>
@@ -1726,7 +1739,7 @@ recording size (when width/height are provided).</li>
         )
       </span>
       &mdash;
-      <span class='desc'>Ending cycle (inclusive) </span>
+      <span class='desc'>Ending cycle (inclusive; at most the simulation&#39;s last cycle, else the capture is rejected) </span>
     </li>
     <li>
       <span class='name'>options</span>

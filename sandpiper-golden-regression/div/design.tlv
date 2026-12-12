@@ -94,13 +94,16 @@ m4_top_module_def(div)
             $next_remainder[7:0] = {$remainder[3:0], 4'b0} -
                                    ({4'b0, $quotient_digit[3:0]} * {4'b0, $bb[3:0]});
          @3
-            // Accumulate $quotient_digit by shifting into $Quotient.
-            // Need to accumulate two results since we can perform two interleaved computations.
-            /result[1:0]
-               $quotient[15:0] =
-                  |calc$calc_valid && (#result == |calc$odd) ? {>>1$quotient[11:0], |calc$quotient_digit[3:0]}
-                                                             : $RETAIN;
             $quotient[15:0] = /result[$odd]$quotient;
+      @3
+         // Accumulate $quotient_digit by shifting into $Quotient.
+         // Need to accumulate two results since we can perform two interleaved computations.
+         // (Not under ?$calc_valid: each result is retained through the other computation's transactions,
+         // which may be invalid.)
+         /result[1:0]
+            $quotient[15:0] =
+               |calc$calc_valid && (#result == |calc$odd) ? {>>1$quotient[11:0], |calc$quotient_digit[3:0]}
+                                                          : $RETAIN;
 
 
 

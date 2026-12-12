@@ -2,20 +2,71 @@
 // Redwood EDA, LLC does not claim intellectual property rights to this file and provides no warranty regarding its correctness or quality.
 
 
-// For silencing unused signal messages.
-`define BOGUS_USE(ignore)
-
-
-// For X injection on assignments, disabled by SYNTHESIS (or the deprecated SP_PHYS).
-`ifdef WHEN
-   $warning("WHEN macro redefined.");
-`endif
-`ifdef SP_PHYS
-   `define WHEN(valid_sig)
-`elsif SYNTHESIS
-   `define WHEN(valid_sig)
+// SandPiper header (sandpiper.vh, which documents it), inlined without comments for this encapsulated project.
+`ifndef SANDPIPER_VH
+`define SANDPIPER_VH
+`define SP__HEADER_1
+`define SP__STRINGIFY(text) `"text`"
+`ifdef SYNTHESIS
+   `define SP__NO_XINJ
+   `define SP__CONFIG synthesis
+`elsif SP_PHYS
+   `define SP__NO_XINJ
+   `define SP__CONFIG the physical model (SP_PHYS)
+`elsif FORMAL
+   `define SP__CONFIG formal verification (FORMAL)
 `else
-   `define WHEN(valid_sig) !valid_sig ? 'x :
+   `define SP__SIM
+   `define SP__CONFIG simulation
+`endif
+`ifdef SP__NO_XINJ
+   `define SP__GATING_OVERRIDE 1'b0
+   `define SP__CONFIG_XINJ no X-injection
+`else
+   `define SP__GATING_OVERRIDE 1'b1
+   `define SP__CONFIG_XINJ X-injection (overriding pipesignal clock gating/enabling)
+`endif
+`ifdef SP_UNASSIGNED_VALUE
+   `define SP__UNASSIGNED(width, rand) {width{1'b`SP_UNASSIGNED_VALUE}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED unassigned signals from SP_UNASSIGNED_VALUE
+`elsif SP__SIM
+   `define SP__UNASSIGNED(width, rand) rand
+   `define SP__RANDOM ($random() ^ {31'b0, clk})
+   `define SP__CONFIG_UNASSIGNED random values for unassigned signals
+`else
+   `define SP__ERROR_UNASSIGNED
+   `define SP__UNASSIGNED(width, rand) {width{1'bx}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED errors for unassigned signals (see SP_UNASSIGNED_VALUE)
+`endif
+`ifdef SP_NO_DEBUG_SIGS
+   `define SP__CONFIG_DEBUG no debug signals
+`else
+   `define SP__CONFIG_DEBUG debug signals
+`endif
+`ifdef WHEN
+   !!!ERROR: WHEN macro already defined
+`else
+   `ifdef SP__NO_XINJ
+      `define WHEN(valid_sig)
+   `else
+      `define WHEN(valid_sig) !valid_sig ? 'x :
+   `endif
+`endif
+`define BOGUS_USE(ignore)
+`endif
+
+
+`ifndef SP__HEADER_1
+   $error("SandPiper: The SandPiper header (sandpiper.vh) in effect is not the one this file was generated with (revision 1).  SandPiper output compiled together must have the same header (as from the same SandPiper version), and, for a non-default project, that of the sandpiper.vh on the include path.");
+`endif
+
+
+`ifndef SYNTHESIS
+   `ifndef SP_QUIET
+      $info(`SP__STRINGIFY(SandPiper configuration: `SP__CONFIG; `SP__CONFIG_XINJ.));
+   `endif
 `endif
 
 
@@ -61,11 +112,13 @@ logic Pipelined_CPU_beq_update_pc_a7;
 logic Pipelined_CPU_fetch_a1;
 
 // For >pipelined|cpu$funct.
-logic [5:0] w_Pipelined_CPU_funct_a5;
+logic [5:0] w_Pipelined_CPU_funct_a5 /* without X injection for "when" condition */;
+logic [5:0] Pipelined_CPU_funct_a5;
 logic [5:0] Pipelined_CPU_funct_a6;
 
 // For >pipelined|cpu$imm.
-logic [7:0] w_Pipelined_CPU_imm_a5;
+logic [7:0] w_Pipelined_CPU_imm_a5 /* without X injection for "when" condition */;
+logic [7:0] Pipelined_CPU_imm_a5;
 logic [7:0] Pipelined_CPU_imm_a6;
 
 // For >pipelined|cpu$imm_x4.
@@ -74,7 +127,8 @@ logic [7:0] Pipelined_CPU_imm_x4_a5;
 logic [7:0] Pipelined_CPU_imm_x4_a6;
 
 // For >pipelined|cpu$instr.
-logic [31:0] w_Pipelined_CPU_instr_a4;
+logic [31:0] w_Pipelined_CPU_instr_a4 /* without X injection for "when" condition */;
+logic [31:0] Pipelined_CPU_instr_a4;
 logic [31:0] Pipelined_CPU_instr_a5;
 logic [31:11] Pipelined_CPU_instr_a6;
 logic [31:11] Pipelined_CPU_instr_a7;
@@ -287,24 +341,6 @@ logic [WIDTH-1:0] Unpipelined_CPU_wd_a5;
 logic Unpipelined_CPU_zero_a6;
 
 
-//
-// Scope: >pipelined
-//
-
-//
-// Scope: >pipelined|cpu
-//
-
-// Clock signals.
-logic clkP_Pipelined_CPU_alu_valid_a7 ;
-logic clkP_Pipelined_CPU_mem_read_a2 ;
-logic clkP_Pipelined_CPU_mem_read_a3 ;
-logic clkP_Pipelined_CPU_mem_read_a4 ;
-logic clkP_Pipelined_CPU_valid_instr_a5 ;
-logic clkP_Pipelined_CPU_valid_instr_a6 ;
-logic clkP_Pipelined_CPU_valid_instr_a7 ;
-logic clkP_Pipelined_CPU_valid_instr_a8 ;
-
 
 
    //
@@ -326,7 +362,7 @@ logic clkP_Pipelined_CPU_valid_instr_a8 ;
          // Inject X when invalid.
          assign Pipelined_CPU_alu_out_a6 = `WHEN(Pipelined_CPU_alu_valid_a6) w_Pipelined_CPU_alu_out_a6;
          // Staging of $alu_out.
-         always_ff @(posedge clkP_Pipelined_CPU_alu_valid_a7) Pipelined_CPU_alu_out_a7[WIDTH-1:0] <= Pipelined_CPU_alu_out_a6[WIDTH-1:0];
+         always_ff @(posedge clk) if (Pipelined_CPU_alu_valid_a6 || `SP__GATING_OVERRIDE) Pipelined_CPU_alu_out_a7[WIDTH-1:0] <= Pipelined_CPU_alu_out_a6[WIDTH-1:0];
 
          // Staging of $beq_target_calc.
          always_ff @(posedge clk) Pipelined_CPU_beq_target_calc_a7 <= Pipelined_CPU_beq_target_calc_a6;
@@ -334,22 +370,28 @@ logic clkP_Pipelined_CPU_valid_instr_a8 ;
          // Staging of $beq_type.
          always_ff @(posedge clk) Pipelined_CPU_beq_type_a6 <= Pipelined_CPU_beq_type_a5;
 
+         // Inject X when invalid.
+         assign Pipelined_CPU_funct_a5 = `WHEN(Pipelined_CPU_valid_instr_a5) w_Pipelined_CPU_funct_a5;
          // Staging of $funct.
-         always_ff @(posedge clkP_Pipelined_CPU_valid_instr_a6) Pipelined_CPU_funct_a6[5:0] <= w_Pipelined_CPU_funct_a5[5:0];
+         always_ff @(posedge clk) if (Pipelined_CPU_valid_instr_a5 || `SP__GATING_OVERRIDE) Pipelined_CPU_funct_a6[5:0] <= Pipelined_CPU_funct_a5[5:0];
 
+         // Inject X when invalid.
+         assign Pipelined_CPU_imm_a5 = `WHEN(Pipelined_CPU_valid_instr_a5) w_Pipelined_CPU_imm_a5;
          // Staging of $imm.
-         always_ff @(posedge clkP_Pipelined_CPU_valid_instr_a6) Pipelined_CPU_imm_a6[7:0] <= w_Pipelined_CPU_imm_a5[7:0];
+         always_ff @(posedge clk) if (Pipelined_CPU_valid_instr_a5 || `SP__GATING_OVERRIDE) Pipelined_CPU_imm_a6[7:0] <= Pipelined_CPU_imm_a5[7:0];
 
          // Inject X when invalid.
          assign Pipelined_CPU_imm_x4_a5 = `WHEN(Pipelined_CPU_valid_instr_a5) w_Pipelined_CPU_imm_x4_a5;
          // Staging of $imm_x4.
-         always_ff @(posedge clkP_Pipelined_CPU_valid_instr_a6) Pipelined_CPU_imm_x4_a6[7:0] <= Pipelined_CPU_imm_x4_a5[7:0];
+         always_ff @(posedge clk) if (Pipelined_CPU_valid_instr_a5 || `SP__GATING_OVERRIDE) Pipelined_CPU_imm_x4_a6[7:0] <= Pipelined_CPU_imm_x4_a5[7:0];
 
+         // Inject X when invalid.
+         assign Pipelined_CPU_instr_a4 = `WHEN(Pipelined_CPU_valid_instr_a4) w_Pipelined_CPU_instr_a4;
          // Staging of $instr.
-         always_ff @(posedge clkP_Pipelined_CPU_valid_instr_a5) Pipelined_CPU_instr_a5[31:0] <= w_Pipelined_CPU_instr_a4[31:0];
-         always_ff @(posedge clkP_Pipelined_CPU_valid_instr_a6) Pipelined_CPU_instr_a6[31:11] <= Pipelined_CPU_instr_a5[31:11];
-         always_ff @(posedge clkP_Pipelined_CPU_valid_instr_a7) Pipelined_CPU_instr_a7[31:11] <= Pipelined_CPU_instr_a6[31:11];
-         always_ff @(posedge clkP_Pipelined_CPU_valid_instr_a8) Pipelined_CPU_instr_a8[31:16] <= Pipelined_CPU_instr_a7[31:16];
+         always_ff @(posedge clk) if (Pipelined_CPU_valid_instr_a4 || `SP__GATING_OVERRIDE) Pipelined_CPU_instr_a5[31:0] <= Pipelined_CPU_instr_a4[31:0];
+         always_ff @(posedge clk) if (Pipelined_CPU_valid_instr_a5 || `SP__GATING_OVERRIDE) Pipelined_CPU_instr_a6[31:11] <= Pipelined_CPU_instr_a5[31:11];
+         always_ff @(posedge clk) if (Pipelined_CPU_valid_instr_a6 || `SP__GATING_OVERRIDE) Pipelined_CPU_instr_a7[31:11] <= Pipelined_CPU_instr_a6[31:11];
+         always_ff @(posedge clk) if (Pipelined_CPU_valid_instr_a7 || `SP__GATING_OVERRIDE) Pipelined_CPU_instr_a8[31:16] <= Pipelined_CPU_instr_a7[31:16];
 
          // Staging of $jtype.
          always_ff @(posedge clk) Pipelined_CPU_jtype_a6 <= Pipelined_CPU_jtype_a5;
@@ -370,9 +412,9 @@ logic clkP_Pipelined_CPU_valid_instr_a8 ;
          // Inject X when invalid.
          assign Pipelined_CPU_memdata_a1 = `WHEN(Pipelined_CPU_mem_read_a1) w_Pipelined_CPU_memdata_a1;
          // Staging of $memdata.
-         always_ff @(posedge clkP_Pipelined_CPU_mem_read_a2) Pipelined_CPU_memdata_a2[WIDTH-1:0] <= Pipelined_CPU_memdata_a1[WIDTH-1:0];
-         always_ff @(posedge clkP_Pipelined_CPU_mem_read_a3) Pipelined_CPU_memdata_a3[WIDTH-1:0] <= Pipelined_CPU_memdata_a2[WIDTH-1:0];
-         always_ff @(posedge clkP_Pipelined_CPU_mem_read_a4) Pipelined_CPU_memdata_a4[WIDTH-1:0] <= Pipelined_CPU_memdata_a3[WIDTH-1:0];
+         always_ff @(posedge clk) if (Pipelined_CPU_mem_read_a1 || `SP__GATING_OVERRIDE) Pipelined_CPU_memdata_a2[WIDTH-1:0] <= Pipelined_CPU_memdata_a1[WIDTH-1:0];
+         always_ff @(posedge clk) if (Pipelined_CPU_mem_read_a2 || `SP__GATING_OVERRIDE) Pipelined_CPU_memdata_a3[WIDTH-1:0] <= Pipelined_CPU_memdata_a2[WIDTH-1:0];
+         always_ff @(posedge clk) if (Pipelined_CPU_mem_read_a3 || `SP__GATING_OVERRIDE) Pipelined_CPU_memdata_a4[WIDTH-1:0] <= Pipelined_CPU_memdata_a3[WIDTH-1:0];
 
          // Inject X when invalid.
          assign Pipelined_CPU_op_a5 = `WHEN(Pipelined_CPU_valid_instr_a5) w_Pipelined_CPU_op_a5;
@@ -465,34 +507,6 @@ logic clkP_Pipelined_CPU_valid_instr_a8 ;
          always_ff @(posedge clk) Unpipelined_CPU_valid_instr_a7 <= Unpipelined_CPU_valid_instr_a6;
          always_ff @(posedge clk) Unpipelined_CPU_valid_instr_a8 <= Unpipelined_CPU_valid_instr_a7;
 
-
-
-
-
-
-//
-// Gated clocks.
-//
-
-
-
-   //
-   // Scope: >pipelined
-   //
-
-
-      //
-      // Scope: |cpu
-      //
-
-         clk_gate gen_clkP_Pipelined_CPU_alu_valid_a7(clkP_Pipelined_CPU_alu_valid_a7, clk, 1'b1, (Pipelined_CPU_alu_valid_a6 ? 1'b1 : 1'bx), 1'b0);
-         clk_gate gen_clkP_Pipelined_CPU_mem_read_a2(clkP_Pipelined_CPU_mem_read_a2, clk, 1'b1, (Pipelined_CPU_mem_read_a1 ? 1'b1 : 1'bx), 1'b0);
-         clk_gate gen_clkP_Pipelined_CPU_mem_read_a3(clkP_Pipelined_CPU_mem_read_a3, clk, 1'b1, (Pipelined_CPU_mem_read_a2 ? 1'b1 : 1'bx), 1'b0);
-         clk_gate gen_clkP_Pipelined_CPU_mem_read_a4(clkP_Pipelined_CPU_mem_read_a4, clk, 1'b1, (Pipelined_CPU_mem_read_a3 ? 1'b1 : 1'bx), 1'b0);
-         clk_gate gen_clkP_Pipelined_CPU_valid_instr_a5(clkP_Pipelined_CPU_valid_instr_a5, clk, 1'b1, (Pipelined_CPU_valid_instr_a4 ? 1'b1 : 1'bx), 1'b0);
-         clk_gate gen_clkP_Pipelined_CPU_valid_instr_a6(clkP_Pipelined_CPU_valid_instr_a6, clk, 1'b1, (Pipelined_CPU_valid_instr_a5 ? 1'b1 : 1'bx), 1'b0);
-         clk_gate gen_clkP_Pipelined_CPU_valid_instr_a7(clkP_Pipelined_CPU_valid_instr_a7, clk, 1'b1, (Pipelined_CPU_valid_instr_a6 ? 1'b1 : 1'bx), 1'b0);
-         clk_gate gen_clkP_Pipelined_CPU_valid_instr_a8(clkP_Pipelined_CPU_valid_instr_a8, clk, 1'b1, (Pipelined_CPU_valid_instr_a7 ? 1'b1 : 1'bx), 1'b0);
 
 
 

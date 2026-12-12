@@ -52,11 +52,12 @@ module ring (
 // Redwood EDA, LLC does not claim intellectual property rights to this file and provides no warranty regarding its correctness or quality.
 
 
-// For silencing unused signal messages.
-`define BOGUS_USE(ignore)
-
-
 `include "sandpiper_gen.vh"
+
+
+`ifndef SP__HEADER_1
+   !!!ERROR: SandPiper header (sandpiper.vh) revision mismatch.  SandPiper output compiled together must have the same header.
+`endif
 
 
 genvar entry, stop;
@@ -92,9 +93,6 @@ wire [RING_STOPS-1:0] Stop_FO_trans_avail_a0;
 
 // For >stop|fo$trans_valid.
 wire [RING_STOPS-1:0] Stop_FO_trans_valid_a0;
-
-// Clock signals.
-wire clkP_Stop_FO_trans_valid_a1 [RING_STOPS-1:0];
 
 //
 // Scope: >stop|fo>entry[(6)-1:0]
@@ -303,9 +301,6 @@ wire [RING_STOPS-1:0] Stop_OUTPIPE_trans_valid_a0;
 reg  [RING_STOPS-1:0] Stop_OUTPIPE_trans_valid_a1;
 reg  [RING_STOPS-1:0] Stop_OUTPIPE_trans_valid_a2;
 
-// Clock signals.
-wire clkP_Stop_OUTPIPE_trans_valid_a2 [RING_STOPS-1:0];
-
 //
 // Scope: >stop|rg
 //
@@ -336,9 +331,6 @@ reg  [RING_STOPS-1:0] Stop_RG_passed_on_a1;
 wire [RING_STOPS-1:0] Stop_RG_valid_a0;
 reg  [RING_STOPS-1:0] Stop_RG_valid_a1;
 
-// Clock signals.
-wire clkP_Stop_RG_valid_a2 [RING_STOPS-1:0];
-
 //
 // Scope: |reset
 //
@@ -362,14 +354,14 @@ reg  RESET_reset_a2;
          // Inject X when invalid.
          assign Stop_FO_data_a0[stop] = `WHEN(Stop_FO_trans_valid_a0[stop]) w_Stop_FO_data_a0[stop];
          // Staging of $data.
-         always @(posedge clkP_Stop_FO_trans_valid_a1[stop]) Stop_FO_data_a1[stop][7:0] <= Stop_FO_data_a0[stop][7:0];
+         always @(posedge clk) if (Stop_FO_trans_valid_a0[stop] || `SP__GATING_OVERRIDE) Stop_FO_data_a1[stop][7:0] <= Stop_FO_data_a0[stop][7:0];
 
          // Inject X when invalid.
          assign Stop_FO_dest_a0[stop] = `WHEN(Stop_FO_trans_valid_a0[stop]) w_Stop_FO_dest_a0[stop];
          // Inject X when invalid.
          assign Stop_FO_parity_a0[stop] = `WHEN(Stop_FO_trans_valid_a0[stop]) w_Stop_FO_parity_a0[stop];
          // Staging of $parity.
-         always @(posedge clkP_Stop_FO_trans_valid_a1[stop]) Stop_FO_parity_a1[stop] <= Stop_FO_parity_a0[stop];
+         always @(posedge clk) if (Stop_FO_trans_valid_a0[stop] || `SP__GATING_OVERRIDE) Stop_FO_parity_a1[stop] <= Stop_FO_parity_a0[stop];
 
 
          //
@@ -446,12 +438,12 @@ reg  RESET_reset_a2;
          // Inject X when invalid.
          assign Stop_OUTPIPE_data_a1[stop] = `WHEN(Stop_OUTPIPE_trans_valid_a1[stop]) w_Stop_OUTPIPE_data_a1[stop];
          // Staging of $data.
-         always @(posedge clkP_Stop_OUTPIPE_trans_valid_a2[stop]) Stop_OUTPIPE_data_a2[stop][7:0] <= Stop_OUTPIPE_data_a1[stop][7:0];
+         always @(posedge clk) if (Stop_OUTPIPE_trans_valid_a1[stop] || `SP__GATING_OVERRIDE) Stop_OUTPIPE_data_a2[stop][7:0] <= Stop_OUTPIPE_data_a1[stop][7:0];
 
          // Inject X when invalid.
          assign Stop_OUTPIPE_parity_a1[stop] = `WHEN(Stop_OUTPIPE_trans_valid_a1[stop]) w_Stop_OUTPIPE_parity_a1[stop];
          // Staging of $parity.
-         always @(posedge clkP_Stop_OUTPIPE_trans_valid_a2[stop]) Stop_OUTPIPE_parity_a2[stop] <= Stop_OUTPIPE_parity_a1[stop];
+         always @(posedge clk) if (Stop_OUTPIPE_trans_valid_a1[stop] || `SP__GATING_OVERRIDE) Stop_OUTPIPE_parity_a2[stop] <= Stop_OUTPIPE_parity_a1[stop];
 
          // Staging of $trans_valid.
          always @(posedge clk) Stop_OUTPIPE_trans_valid_a1[stop] <= Stop_OUTPIPE_trans_valid_a0[stop];
@@ -466,7 +458,7 @@ reg  RESET_reset_a2;
          // Inject X when invalid.
          assign Stop_RG_data_a1[stop] = `WHEN(Stop_RG_valid_a1[stop]) w_Stop_RG_data_a1[stop];
          // Staging of $data.
-         always @(posedge clkP_Stop_RG_valid_a2[stop]) Stop_RG_data_a2[stop][7:0] <= Stop_RG_data_a1[stop][7:0];
+         always @(posedge clk) if (Stop_RG_valid_a1[stop] || `SP__GATING_OVERRIDE) Stop_RG_data_a2[stop][7:0] <= Stop_RG_data_a1[stop][7:0];
 
          // Staging of $dest.
          always @(posedge clk) Stop_RG_dest_a1[stop][RING_STOPS_WIDTH-1:0] <= Stop_RG_dest_a0[stop][RING_STOPS_WIDTH-1:0];
@@ -474,7 +466,7 @@ reg  RESET_reset_a2;
          // Inject X when invalid.
          assign Stop_RG_parity_a1[stop] = `WHEN(Stop_RG_valid_a1[stop]) w_Stop_RG_parity_a1[stop];
          // Staging of $parity.
-         always @(posedge clkP_Stop_RG_valid_a2[stop]) Stop_RG_parity_a2[stop] <= Stop_RG_parity_a1[stop];
+         always @(posedge clk) if (Stop_RG_valid_a1[stop] || `SP__GATING_OVERRIDE) Stop_RG_parity_a2[stop] <= Stop_RG_parity_a1[stop];
 
          // Staging of $pass_on.
          always @(posedge clk) Stop_RG_pass_on_a1[stop] <= Stop_RG_pass_on_a0[stop];
@@ -500,47 +492,13 @@ reg  RESET_reset_a2;
 
 
 
-//
-// Gated clocks.
-//
-
-
-
-   //
-   // Scope: >stop[RING_STOPS-1:0]
-   //
-   generate for (stop = 0; stop <= RING_STOPS-1; stop=stop+1) begin : L1clk_Stop
-
-      //
-      // Scope: |fo
-      //
-
-         clk_gate gen_clkP_Stop_FO_trans_valid_a1(clkP_Stop_FO_trans_valid_a1[stop], clk, 1'b1, (Stop_FO_trans_valid_a0[stop] ? 1'b1 : 1'bx), 1'b0);
-
-
-      //
-      // Scope: |outpipe
-      //
-
-         clk_gate gen_clkP_Stop_OUTPIPE_trans_valid_a2(clkP_Stop_OUTPIPE_trans_valid_a2[stop], clk, 1'b1, (Stop_OUTPIPE_trans_valid_a1[stop] ? 1'b1 : 1'bx), 1'b0);
-
-
-      //
-      // Scope: |rg
-      //
-
-         clk_gate gen_clkP_Stop_RG_valid_a2(clkP_Stop_RG_valid_a2[stop], clk, 1'b1, (Stop_RG_valid_a1[stop] ? 1'b1 : 1'bx), 1'b0);
-
-   end endgenerate
-
-
-
 
 //
 // Debug Signals
 //
 
 `ifndef SYNTHESIS
+`ifndef SP_NO_DEBUG_SIGS
 generate
 
    /* verilator lint_save */ /* verilator lint_off UNUSED */
@@ -768,6 +726,7 @@ generate
    /* verilator lint_restore */
 
 endgenerate
+`endif
 `endif
 // ---------- Generated Code Ends ----------
 `line 49 "ring.m4out.tlv"
@@ -1000,7 +959,3 @@ endgenerate
 //_\SV
 
 endmodule
-
-
-// Undefine macros defined by SandPiper.
-`undef BOGUS_USE

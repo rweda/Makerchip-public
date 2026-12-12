@@ -38,7 +38,13 @@
       <div id='filecontents'>
         <h1 id="release-notes">Release Notes</h1><p>Version history for the Makerchip Plugin API, tracked by the static
 <code>IdePlugin.version</code> property. The API follows semantic versioning: the major
-version is bumped for breaking (backward-incompatible) changes.</p><h2 id="2-2-0">2.2.0</h2><p>External waveforms: <code>loadVcd()</code> loads a VCD trace (e.g. from simulating a non-TL-Verilog model) and locks
+version is bumped for breaking (backward-incompatible) changes.</p><h2 id="2-3-0">2.3.0</h2><p>The IDE now asks the user to accept the Makerchip Terms of Service and Privacy Policy when it would
+first send their code to Makerchip (the first compile, other than of the default code, unmodified),
+not on load. <code>compile()</code> waits for the answer, and rejects if the user cancels. Passing
+<code>termsAcceptedAt</code> remains the way to tell the IDE that the user has already accepted.</p><p>Iframe views are now private by default, in Chromium-based browsers (including VS Code): the page
+starts without cookies, and its storage is discarded when the IDE page closes, so a page can&#39;t keep
+you signed in or remember state across sessions. The new <code>persistentStorage</code> content parameter opts
+out (see <a href="Third_Party_View_API.md#iframe-content-contenttype-iframe">Third-Party View API</a>).</p><h2 id="2-2-0">2.2.0</h2><p>External waveforms: <code>loadVcd()</code> loads a VCD trace (e.g. from simulating a non-TL-Verilog model) and locks
 the waveform to it, so VIZ (from compiled TL-Verilog) renders from it; <code>unlockVcd()</code> reenables simulation,
 and <code>getWaveformStatus()</code> reports the lock. While locked, <code>compile()</code> defaults to not simulating.</p><p><code>compile()</code>&#39;s second argument is now documented as the options object (<code>{sim, dot}</code>) that it has
 effectively always been; a Boolean (giving <code>sim</code>) is still accepted and, previously, was ignored.</p><h2 id="2-1-0">2.1.0</h2><p>&quot;Panes&quot; are now <strong>views</strong>, matching common IDE terminology. Methods and layout-state keys are renamed

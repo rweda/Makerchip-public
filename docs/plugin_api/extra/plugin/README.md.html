@@ -80,9 +80,12 @@ const ide = await MyIDE.create(&#39;my-makerchip&#39;, {
 
 // Now you can interact with the IDE
 const { code } = await ide.getCode();  // Get current (default) code
-</code></pre><p>The IDE asks the user to accept the Makerchip Terms of Service and Privacy Policy. Remembering
-the acceptance, as above, avoids asking on every page load. By passing <code>termsAcceptedAt</code>, you
-attest that the user accepted (see the <code>termsAcceptedAt</code> option of <code>IdePlugin</code>).</p></li>
+</code></pre><p>Before sending the user&#39;s code to Makerchip (at the first compile, other than of the default
+code, unmodified), the IDE asks the user to accept the Makerchip Terms of Service and Privacy
+Policy, including for your <code>compile()</code> calls, which wait for the answer. Remembering the
+acceptance, as above, avoids asking on every page load. By passing <code>termsAcceptedAt</code>, you attest
+that the user accepted (see the <code>termsAcceptedAt</code> option of <code>IdePlugin</code>); it is the only way
+to skip the question.</p></li>
 <li><p>Create other derived IDEs and instantiate as many of them as you like:</p><pre><code class="lang-html">&lt;div id=&quot;my-makerchip-2&quot;&gt;&lt;/div&gt;
 &lt;div id=&quot;my-other-makerchip&quot;&gt;&lt;/div&gt;
 </code></pre>

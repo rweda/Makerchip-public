@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
-	SandPiper(TM) 1.14-2022/10/10-beta-Pro from Redwood EDA, LLC
-	(DEV) Run as: "java -jar /home/steve/repos/mono_aria/sandpiper/target/sandpiper.jar --bestsv --viz --compiler=modelsim -p default --outdir=run/gen/beh_hier -i run/gen/beh_hier/beh_hier.m4out.tlv -o beh_hier.sv
+	SandPiper(TM) 1.15-2026/12/06-beta-Pro from Redwood EDA, LLC
+	(DEV) Run as: "java -jar /home/steve/repos/mono_quick/sandpiper/target/sandpiper.jar --bestsv --viz --clkGate --compiler=modelsim -p default --outdir=run/gen/beh_hier -i run/gen/beh_hier/beh_hier.m4out.tlv -o beh_hier.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):
@@ -8,7 +8,7 @@ INFORM(0) (LICENSE):
 
 INFORM(0) (FILES):
 	Reading "run/gen/beh_hier/beh_hier.m4out.tlv"
-	to produce (relative to "/home/steve/repos/mono_aria/sandpiper"):
+	to produce (relative to "/home/steve/repos/mono_quick/sandpiper"):
 		Translated HDL File: "run/gen/beh_hier/beh_hier.sv"
 		Generated HDL File: "run/gen/beh_hier/beh_hier_gen.sv"
 		Simulation Visualization File: "run/gen/beh_hier/beh_hier.m4out_viz.json"
@@ -17,7 +17,7 @@ INFORM(0) (VERSION): File 'run/gen/beh_hier/beh_hier.m4out.tlv' Line 1 (char 14)
 	+-------------vv--------------------------
 	>\TLV_version 1b: tl-x.org
 	+-------------^^--------------------------
-	This version of SandPiper(1.14-2022/10/10-beta-Pro) can read this TL-X Version (1b),
+	This version of SandPiper(1.15-2026/12/06-beta-Pro) can read this TL-X Version (1b),
 	but your version and license support TL-X 1d.
 	To up-rev this file to TL-X 1d use "--scrub".
 

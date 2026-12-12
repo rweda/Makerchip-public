@@ -54,9 +54,9 @@ module example (
                assign PIPELINE_Cmd_opcode_a1[cmd][2:0] = opcode[cmd];
 
                // Decode command.
-               assign w_PIPELINE_Cmd_incr_a1[cmd]  = PIPELINE_Cmd_opcode_a1[cmd] == 3'b001;
-               assign w_PIPELINE_Cmd_decr_a1[cmd]  = PIPELINE_Cmd_opcode_a1[cmd] == 3'b010;
-               assign w_PIPELINE_Cmd_other_a1[cmd] = PIPELINE_Cmd_opcode_a1[cmd] == 3'b100;
+               assign PIPELINE_Cmd_incr_a1[cmd]  = PIPELINE_Cmd_opcode_a1[cmd] == 3'b001;
+               assign PIPELINE_Cmd_decr_a1[cmd]  = PIPELINE_Cmd_opcode_a1[cmd] == 3'b010;
+               assign PIPELINE_Cmd_other_a1[cmd] = PIPELINE_Cmd_opcode_a1[cmd] == 3'b100;
          //_@2
             assign PIPELINE_Cmd_accum_a2[cmd][7:0] = reset     ? 8'b0 :           // reset
                           (! PIPELINE_Cmd_valid_a2[cmd]) ? PIPELINE_Cmd_accum_a3[cmd][7:0] :        // invalid, retain
@@ -80,7 +80,3 @@ module example (
 
 //_\SV
 endmodule
-
-
-// Undefine macros defined by SandPiper (in "users_guide1_gen.sv").
-`undef BOGUS_USE

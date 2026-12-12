@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --xinj --xclk --fmtPackAll --inlineGen --compiler=modelsim -p verilog --outdir=run/gen/ring_v -i run/gen/ring_v/ring_tb.m4out.tlv -o ring_tb.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --fmtPackAll --inlineGen --compiler=modelsim -p verilog --outdir=run/gen/ring_v -i run/gen/ring_v/ring_tb.m4out.tlv -o ring_tb.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):

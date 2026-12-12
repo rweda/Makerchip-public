@@ -792,8 +792,3 @@ module adder #(parameter WIDTH = 8)
 
   assign y = a + b + cin;
 endmodule
-
-
-// Undefine macros defined by SandPiper (in "design_gen.sv").
-`undef BOGUS_USE
-`undef WHEN

@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --fmtFlatSignals --bestsv --scrub=users_guide1_scrubbed.tlv --compiler=modelsim -p default --outdir=run/gen/users_guide1 -i run/gen/users_guide1/users_guide1.m4out.tlv -o users_guide1.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --fmtFlatSignals --bestsv --scrub=users_guide1_scrubbed.tlv --2state --compiler=modelsim -p default --outdir=run/gen/users_guide1 -i run/gen/users_guide1/users_guide1.m4out.tlv -o users_guide1.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):

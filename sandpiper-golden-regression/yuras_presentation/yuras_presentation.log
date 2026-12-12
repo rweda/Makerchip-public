@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --iArgs --compiler=modelsim -p default --outdir=run/gen/yuras_presentation -i run/gen/yuras_presentation/yuras_presentation.m4out.tlv -o yuras_presentation.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --iArgs --2state --clkGate --compiler=modelsim -p default --outdir=run/gen/yuras_presentation -i run/gen/yuras_presentation/yuras_presentation.m4out.tlv -o yuras_presentation.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):

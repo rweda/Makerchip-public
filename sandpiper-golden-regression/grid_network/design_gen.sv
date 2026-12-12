@@ -2,20 +2,71 @@
 // Redwood EDA, LLC does not claim intellectual property rights to this file and provides no warranty regarding its correctness or quality.
 
 
-// For silencing unused signal messages.
-`define BOGUS_USE(ignore)
-
-
-// For X injection on assignments, disabled by SYNTHESIS (or the deprecated SP_PHYS).
-`ifdef WHEN
-   $warning("WHEN macro redefined.");
-`endif
-`ifdef SP_PHYS
-   `define WHEN(valid_sig)
-`elsif SYNTHESIS
-   `define WHEN(valid_sig)
+// SandPiper header (sandpiper.vh, which documents it), inlined without comments for this encapsulated project.
+`ifndef SANDPIPER_VH
+`define SANDPIPER_VH
+`define SP__HEADER_1
+`define SP__STRINGIFY(text) `"text`"
+`ifdef SYNTHESIS
+   `define SP__NO_XINJ
+   `define SP__CONFIG synthesis
+`elsif SP_PHYS
+   `define SP__NO_XINJ
+   `define SP__CONFIG the physical model (SP_PHYS)
+`elsif FORMAL
+   `define SP__CONFIG formal verification (FORMAL)
 `else
-   `define WHEN(valid_sig) !valid_sig ? 'x :
+   `define SP__SIM
+   `define SP__CONFIG simulation
+`endif
+`ifdef SP__NO_XINJ
+   `define SP__GATING_OVERRIDE 1'b0
+   `define SP__CONFIG_XINJ no X-injection
+`else
+   `define SP__GATING_OVERRIDE 1'b1
+   `define SP__CONFIG_XINJ X-injection (overriding pipesignal clock gating/enabling)
+`endif
+`ifdef SP_UNASSIGNED_VALUE
+   `define SP__UNASSIGNED(width, rand) {width{1'b`SP_UNASSIGNED_VALUE}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED unassigned signals from SP_UNASSIGNED_VALUE
+`elsif SP__SIM
+   `define SP__UNASSIGNED(width, rand) rand
+   `define SP__RANDOM ($random() ^ {31'b0, clk})
+   `define SP__CONFIG_UNASSIGNED random values for unassigned signals
+`else
+   `define SP__ERROR_UNASSIGNED
+   `define SP__UNASSIGNED(width, rand) {width{1'bx}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED errors for unassigned signals (see SP_UNASSIGNED_VALUE)
+`endif
+`ifdef SP_NO_DEBUG_SIGS
+   `define SP__CONFIG_DEBUG no debug signals
+`else
+   `define SP__CONFIG_DEBUG debug signals
+`endif
+`ifdef WHEN
+   !!!ERROR: WHEN macro already defined
+`else
+   `ifdef SP__NO_XINJ
+      `define WHEN(valid_sig)
+   `else
+      `define WHEN(valid_sig) !valid_sig ? 'x :
+   `endif
+`endif
+`define BOGUS_USE(ignore)
+`endif
+
+
+`ifndef SP__HEADER_1
+   $error("SandPiper: The SandPiper header (sandpiper.vh) in effect is not the one this file was generated with (revision 1).  SandPiper output compiled together must have the same header (as from the same SandPiper version), and, for a non-default project, that of the sandpiper.vh on the include path.");
+`endif
+
+
+`ifndef SYNTHESIS
+   `ifndef SP_QUIET
+      $info(`SP__STRINGIFY(SandPiper configuration: `SP__CONFIG; `SP__CONFIG_XINJ.));
+   `endif
 `endif
 
 
@@ -62,31 +113,38 @@ logic [2-1:0] Yy_Xx_TB_GEN_Flit_vc_a1 [1:0][1:0];
 logic [2-1:0] Yy_Xx_TB_GEN_Flit_vc_a2 [1:0][1:0];
 
 // For >yy>xx|tb_out>flit$dest_x.
-logic [1-1:0] w_Yy_Xx_TB_OUT_Flit_dest_x_a1 [1:0][1:0];
+logic [1-1:0] w_Yy_Xx_TB_OUT_Flit_dest_x_a1 [1:0][1:0] /* without X injection for "when" condition */;
+logic [1-1:0] Yy_Xx_TB_OUT_Flit_dest_x_a1 [1:0][1:0];
 logic [1-1:0] Yy_Xx_TB_OUT_Flit_dest_x_a2 [1:0][1:0];
 
 // For >yy>xx|tb_out>flit$dest_y.
-logic [1-1:0] w_Yy_Xx_TB_OUT_Flit_dest_y_a1 [1:0][1:0];
+logic [1-1:0] w_Yy_Xx_TB_OUT_Flit_dest_y_a1 [1:0][1:0] /* without X injection for "when" condition */;
+logic [1-1:0] Yy_Xx_TB_OUT_Flit_dest_y_a1 [1:0][1:0];
 logic [1-1:0] Yy_Xx_TB_OUT_Flit_dest_y_a2 [1:0][1:0];
 
 // For >yy>xx|tb_out>flit$flit_cnt.
-logic [3:0] w_Yy_Xx_TB_OUT_Flit_flit_cnt_a1 [1:0][1:0];
+logic [3:0] w_Yy_Xx_TB_OUT_Flit_flit_cnt_a1 [1:0][1:0] /* without X injection for "when" condition */;
+logic [3:0] Yy_Xx_TB_OUT_Flit_flit_cnt_a1 [1:0][1:0];
 logic [3:0] Yy_Xx_TB_OUT_Flit_flit_cnt_a2 [1:0][1:0];
 
 // For >yy>xx|tb_out>flit$pkt_cnt.
-logic [7:0] w_Yy_Xx_TB_OUT_Flit_pkt_cnt_a1 [1:0][1:0];
+logic [7:0] w_Yy_Xx_TB_OUT_Flit_pkt_cnt_a1 [1:0][1:0] /* without X injection for "when" condition */;
+logic [7:0] Yy_Xx_TB_OUT_Flit_pkt_cnt_a1 [1:0][1:0];
 logic [7:0] Yy_Xx_TB_OUT_Flit_pkt_cnt_a2 [1:0][1:0];
 
 // For >yy>xx|tb_out>flit$src_x.
-logic [1-1:0] w_Yy_Xx_TB_OUT_Flit_src_x_a1 [1:0][1:0];
+logic [1-1:0] w_Yy_Xx_TB_OUT_Flit_src_x_a1 [1:0][1:0] /* without X injection for "when" condition */;
+logic [1-1:0] Yy_Xx_TB_OUT_Flit_src_x_a1 [1:0][1:0];
 logic [1-1:0] Yy_Xx_TB_OUT_Flit_src_x_a2 [1:0][1:0];
 
 // For >yy>xx|tb_out>flit$src_y.
-logic [1-1:0] w_Yy_Xx_TB_OUT_Flit_src_y_a1 [1:0][1:0];
+logic [1-1:0] w_Yy_Xx_TB_OUT_Flit_src_y_a1 [1:0][1:0] /* without X injection for "when" condition */;
+logic [1-1:0] Yy_Xx_TB_OUT_Flit_src_y_a1 [1:0][1:0];
 logic [1-1:0] Yy_Xx_TB_OUT_Flit_src_y_a2 [1:0][1:0];
 
 // For >yy>xx|tb_out>flit$vc.
-logic [2-1:0] w_Yy_Xx_TB_OUT_Flit_vc_a1 [1:0][1:0];
+logic [2-1:0] w_Yy_Xx_TB_OUT_Flit_vc_a1 [1:0][1:0] /* without X injection for "when" condition */;
+logic [2-1:0] Yy_Xx_TB_OUT_Flit_vc_a1 [1:0][1:0];
 logic [2-1:0] Yy_Xx_TB_OUT_Flit_vc_a2 [1:0][1:0];
 
 // For |reset$reset.
@@ -645,35 +703,55 @@ logic clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1 [1:0][1:0];
             // Scope: >fifos_out
             //
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_data_a0 = `WHEN(b_Yy[yy].Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_data_a0;
                // Staging of $data.
-               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_data_a1[7:0] <= b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_data_a0[7:0];
+               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_data_a1[7:0] <= b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_data_a0[7:0];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_dest_x_a0 = `WHEN(b_Yy[yy].Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_dest_x_a0;
                // Staging of $dest_x.
-               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_dest_x_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_dest_x_a0[1-1:0];
+               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_dest_x_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_dest_x_a0[1-1:0];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_dest_y_a0 = `WHEN(b_Yy[yy].Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_dest_y_a0;
                // Staging of $dest_y.
-               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_dest_y_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_dest_y_a0[1-1:0];
+               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_dest_y_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_dest_y_a0[1-1:0];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_flit_cnt_a0 = `WHEN(b_Yy[yy].Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_flit_cnt_a0;
                // Staging of $flit_cnt.
-               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_flit_cnt_a1[3:0] <= b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_flit_cnt_a0[3:0];
+               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_flit_cnt_a1[3:0] <= b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_flit_cnt_a0[3:0];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].Xx_NETWK_INJECT_FifosOut_head_a0[xx] = `WHEN(b_Yy[yy].Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].w_Xx_NETWK_INJECT_FifosOut_head_a0[xx];
                // Staging of $head.
-               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].Xx_NETWK_INJECT_FifosOut_head_a1[xx] <= b_Yy[yy].w_Xx_NETWK_INJECT_FifosOut_head_a0[xx];
+               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].Xx_NETWK_INJECT_FifosOut_head_a1[xx] <= b_Yy[yy].Xx_NETWK_INJECT_FifosOut_head_a0[xx];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_pkt_cnt_a0 = `WHEN(b_Yy[yy].Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_pkt_cnt_a0;
                // Staging of $pkt_cnt.
-               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_pkt_cnt_a1[7:0] <= b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_pkt_cnt_a0[7:0];
+               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_pkt_cnt_a1[7:0] <= b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_pkt_cnt_a0[7:0];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_src_x_a0 = `WHEN(b_Yy[yy].Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_src_x_a0;
                // Staging of $src_x.
-               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_src_x_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_src_x_a0[1-1:0];
+               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_src_x_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_src_x_a0[1-1:0];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_src_y_a0 = `WHEN(b_Yy[yy].Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_src_y_a0;
                // Staging of $src_y.
-               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_src_y_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_src_y_a0[1-1:0];
+               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_src_y_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_src_y_a0[1-1:0];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].Xx_NETWK_INJECT_FifosOut_tail_a0[xx] = `WHEN(b_Yy[yy].Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].w_Xx_NETWK_INJECT_FifosOut_tail_a0[xx];
                // Staging of $tail.
-               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].Xx_NETWK_INJECT_FifosOut_tail_a1[xx] <= b_Yy[yy].w_Xx_NETWK_INJECT_FifosOut_tail_a0[xx];
+               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].Xx_NETWK_INJECT_FifosOut_tail_a1[xx] <= b_Yy[yy].Xx_NETWK_INJECT_FifosOut_tail_a0[xx];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_vc_a0 = `WHEN(b_Yy[yy].Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_vc_a0;
                // Staging of $vc.
-               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_vc_a1[2-1:0] <= b_Yy[yy].b_Xx[xx].w_NETWK_INJECT_FifosOut_vc_a0[2-1:0];
+               always_ff @(posedge clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_vc_a1[2-1:0] <= b_Yy[yy].b_Xx[xx].NETWK_INJECT_FifosOut_vc_a0[2-1:0];
 
 
 
@@ -785,35 +863,55 @@ logic clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1 [1:0][1:0];
             // Scope: >fifos_out
             //
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_data_a0 = `WHEN(b_Yy[yy].Xx_TB_OUT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_data_a0;
                // Staging of $data.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_data_a1[7:0] <= b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_data_a0[7:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_data_a1[7:0] <= b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_data_a0[7:0];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_dest_x_a0 = `WHEN(b_Yy[yy].Xx_TB_OUT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_dest_x_a0;
                // Staging of $dest_x.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_dest_x_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_dest_x_a0[1-1:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_dest_x_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_dest_x_a0[1-1:0];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_dest_y_a0 = `WHEN(b_Yy[yy].Xx_TB_OUT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_dest_y_a0;
                // Staging of $dest_y.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_dest_y_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_dest_y_a0[1-1:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_dest_y_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_dest_y_a0[1-1:0];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_flit_cnt_a0 = `WHEN(b_Yy[yy].Xx_TB_OUT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_flit_cnt_a0;
                // Staging of $flit_cnt.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_flit_cnt_a1[3:0] <= b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_flit_cnt_a0[3:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_flit_cnt_a1[3:0] <= b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_flit_cnt_a0[3:0];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].Xx_TB_OUT_FifosOut_head_a0[xx] = `WHEN(b_Yy[yy].Xx_TB_OUT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].w_Xx_TB_OUT_FifosOut_head_a0[xx];
                // Staging of $head.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].Xx_TB_OUT_FifosOut_head_a1[xx] <= b_Yy[yy].w_Xx_TB_OUT_FifosOut_head_a0[xx];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].Xx_TB_OUT_FifosOut_head_a1[xx] <= b_Yy[yy].Xx_TB_OUT_FifosOut_head_a0[xx];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_pkt_cnt_a0 = `WHEN(b_Yy[yy].Xx_TB_OUT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_pkt_cnt_a0;
                // Staging of $pkt_cnt.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_pkt_cnt_a1[7:0] <= b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_pkt_cnt_a0[7:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_pkt_cnt_a1[7:0] <= b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_pkt_cnt_a0[7:0];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_src_x_a0 = `WHEN(b_Yy[yy].Xx_TB_OUT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_src_x_a0;
                // Staging of $src_x.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_src_x_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_src_x_a0[1-1:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_src_x_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_src_x_a0[1-1:0];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_src_y_a0 = `WHEN(b_Yy[yy].Xx_TB_OUT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_src_y_a0;
                // Staging of $src_y.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_src_y_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_src_y_a0[1-1:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_src_y_a1[1-1:0] <= b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_src_y_a0[1-1:0];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].Xx_TB_OUT_FifosOut_tail_a0[xx] = `WHEN(b_Yy[yy].Xx_TB_OUT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].w_Xx_TB_OUT_FifosOut_tail_a0[xx];
                // Staging of $tail.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].Xx_TB_OUT_FifosOut_tail_a1[xx] <= b_Yy[yy].w_Xx_TB_OUT_FifosOut_tail_a0[xx];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].Xx_TB_OUT_FifosOut_tail_a1[xx] <= b_Yy[yy].Xx_TB_OUT_FifosOut_tail_a0[xx];
 
+               // Inject X when invalid.
+               assign b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_vc_a0 = `WHEN(b_Yy[yy].Xx_TB_OUT_FifosOut_fifo_trans_avail_a0[xx]) b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_vc_a0;
                // Staging of $vc.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_vc_a1[2-1:0] <= b_Yy[yy].b_Xx[xx].w_TB_OUT_FifosOut_vc_a0[2-1:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx]) b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_vc_a1[2-1:0] <= b_Yy[yy].b_Xx[xx].TB_OUT_FifosOut_vc_a0[2-1:0];
 
 
 
@@ -823,30 +921,44 @@ logic clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1 [1:0][1:0];
 
                // Inject X when invalid.
                assign b_Yy[yy].b_Xx[xx].TB_OUT_Flit_data_a1 = `WHEN(b_Yy[yy].Xx_TB_OUT_trans_valid_a1[xx]) b_Yy[yy].b_Xx[xx].w_TB_OUT_Flit_data_a1;
+               // Inject X when invalid.
+               assign Yy_Xx_TB_OUT_Flit_dest_x_a1[yy][xx] = `WHEN(b_Yy[yy].Xx_TB_OUT_trans_valid_a1[xx]) w_Yy_Xx_TB_OUT_Flit_dest_x_a1[yy][xx];
                // Staging of $dest_x.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx]) Yy_Xx_TB_OUT_Flit_dest_x_a2[yy][xx][1-1:0] <= w_Yy_Xx_TB_OUT_Flit_dest_x_a1[yy][xx][1-1:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx]) Yy_Xx_TB_OUT_Flit_dest_x_a2[yy][xx][1-1:0] <= Yy_Xx_TB_OUT_Flit_dest_x_a1[yy][xx][1-1:0];
 
+               // Inject X when invalid.
+               assign Yy_Xx_TB_OUT_Flit_dest_y_a1[yy][xx] = `WHEN(b_Yy[yy].Xx_TB_OUT_trans_valid_a1[xx]) w_Yy_Xx_TB_OUT_Flit_dest_y_a1[yy][xx];
                // Staging of $dest_y.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx]) Yy_Xx_TB_OUT_Flit_dest_y_a2[yy][xx][1-1:0] <= w_Yy_Xx_TB_OUT_Flit_dest_y_a1[yy][xx][1-1:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx]) Yy_Xx_TB_OUT_Flit_dest_y_a2[yy][xx][1-1:0] <= Yy_Xx_TB_OUT_Flit_dest_y_a1[yy][xx][1-1:0];
 
+               // Inject X when invalid.
+               assign Yy_Xx_TB_OUT_Flit_flit_cnt_a1[yy][xx] = `WHEN(b_Yy[yy].Xx_TB_OUT_trans_valid_a1[xx]) w_Yy_Xx_TB_OUT_Flit_flit_cnt_a1[yy][xx];
                // Staging of $flit_cnt.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx]) Yy_Xx_TB_OUT_Flit_flit_cnt_a2[yy][xx][3:0] <= w_Yy_Xx_TB_OUT_Flit_flit_cnt_a1[yy][xx][3:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx]) Yy_Xx_TB_OUT_Flit_flit_cnt_a2[yy][xx][3:0] <= Yy_Xx_TB_OUT_Flit_flit_cnt_a1[yy][xx][3:0];
 
                // Inject X when invalid.
                assign b_Yy[yy].Xx_TB_OUT_Flit_head_a1[xx] = `WHEN(b_Yy[yy].Xx_TB_OUT_trans_valid_a1[xx]) b_Yy[yy].w_Xx_TB_OUT_Flit_head_a1[xx];
+               // Inject X when invalid.
+               assign Yy_Xx_TB_OUT_Flit_pkt_cnt_a1[yy][xx] = `WHEN(b_Yy[yy].Xx_TB_OUT_trans_valid_a1[xx]) w_Yy_Xx_TB_OUT_Flit_pkt_cnt_a1[yy][xx];
                // Staging of $pkt_cnt.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx]) Yy_Xx_TB_OUT_Flit_pkt_cnt_a2[yy][xx][7:0] <= w_Yy_Xx_TB_OUT_Flit_pkt_cnt_a1[yy][xx][7:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx]) Yy_Xx_TB_OUT_Flit_pkt_cnt_a2[yy][xx][7:0] <= Yy_Xx_TB_OUT_Flit_pkt_cnt_a1[yy][xx][7:0];
 
+               // Inject X when invalid.
+               assign Yy_Xx_TB_OUT_Flit_src_x_a1[yy][xx] = `WHEN(b_Yy[yy].Xx_TB_OUT_trans_valid_a1[xx]) w_Yy_Xx_TB_OUT_Flit_src_x_a1[yy][xx];
                // Staging of $src_x.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx]) Yy_Xx_TB_OUT_Flit_src_x_a2[yy][xx][1-1:0] <= w_Yy_Xx_TB_OUT_Flit_src_x_a1[yy][xx][1-1:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx]) Yy_Xx_TB_OUT_Flit_src_x_a2[yy][xx][1-1:0] <= Yy_Xx_TB_OUT_Flit_src_x_a1[yy][xx][1-1:0];
 
+               // Inject X when invalid.
+               assign Yy_Xx_TB_OUT_Flit_src_y_a1[yy][xx] = `WHEN(b_Yy[yy].Xx_TB_OUT_trans_valid_a1[xx]) w_Yy_Xx_TB_OUT_Flit_src_y_a1[yy][xx];
                // Staging of $src_y.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx]) Yy_Xx_TB_OUT_Flit_src_y_a2[yy][xx][1-1:0] <= w_Yy_Xx_TB_OUT_Flit_src_y_a1[yy][xx][1-1:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx]) Yy_Xx_TB_OUT_Flit_src_y_a2[yy][xx][1-1:0] <= Yy_Xx_TB_OUT_Flit_src_y_a1[yy][xx][1-1:0];
 
                // Inject X when invalid.
                assign b_Yy[yy].Xx_TB_OUT_Flit_tail_a1[xx] = `WHEN(b_Yy[yy].Xx_TB_OUT_trans_valid_a1[xx]) b_Yy[yy].w_Xx_TB_OUT_Flit_tail_a1[xx];
+               // Inject X when invalid.
+               assign Yy_Xx_TB_OUT_Flit_vc_a1[yy][xx] = `WHEN(b_Yy[yy].Xx_TB_OUT_trans_valid_a1[xx]) w_Yy_Xx_TB_OUT_Flit_vc_a1[yy][xx];
                // Staging of $vc.
-               always_ff @(posedge clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx]) Yy_Xx_TB_OUT_Flit_vc_a2[yy][xx][2-1:0] <= w_Yy_Xx_TB_OUT_Flit_vc_a1[yy][xx][2-1:0];
+               always_ff @(posedge clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx]) Yy_Xx_TB_OUT_Flit_vc_a2[yy][xx][2-1:0] <= Yy_Xx_TB_OUT_Flit_vc_a1[yy][xx][2-1:0];
 
 
 
@@ -917,7 +1029,7 @@ logic clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1 [1:0][1:0];
             // Scope: >fifos_out
             //
 
-               clk_gate gen_clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1(clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx], clk, 1'b1, (b_Yy[yy].Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a0[xx] ? 1'b1 : 1'bx), 1'b0);
+               clk_gate gen_clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1(clkP_Yy_Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a1[yy][xx], clk, 1'b1, b_Yy[yy].Xx_NETWK_INJECT_FifosOut_fifo_trans_avail_a0[xx], `SP__GATING_OVERRIDE);
 
 
 
@@ -925,22 +1037,22 @@ logic clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1 [1:0][1:0];
          // Scope: |tb_gen
          //
 
-            clk_gate gen_clkF_Yy_Xx_TB_GEN_reset_or_head_a2(clkF_Yy_Xx_TB_GEN_reset_or_head_a2[yy][xx], clk, Yy[yy].Xx_TB_GEN_reset_or_head_a1[xx], 1'b1, 1'b0);
-            clk_gate gen_clkF_Yy_Xx_TB_GEN_reset_or_trans_valid_a2(clkF_Yy_Xx_TB_GEN_reset_or_trans_valid_a2[yy][xx], clk, Yy[yy].Xx_TB_GEN_reset_or_trans_valid_a1[xx], 1'b1, 1'b0);
-            clk_gate gen_clkP_Yy_Xx_TB_GEN_trans_valid_a2(clkP_Yy_Xx_TB_GEN_trans_valid_a2[yy][xx], clk, 1'b1, (Yy[yy].Xx_TB_GEN_trans_valid_a1[xx] ? 1'b1 : 1'bx), 1'b0);
+            clk_gate gen_clkF_Yy_Xx_TB_GEN_reset_or_head_a2(clkF_Yy_Xx_TB_GEN_reset_or_head_a2[yy][xx], clk, Yy[yy].Xx_TB_GEN_reset_or_head_a1[xx], 1'b1, `SP__GATING_OVERRIDE);
+            clk_gate gen_clkF_Yy_Xx_TB_GEN_reset_or_trans_valid_a2(clkF_Yy_Xx_TB_GEN_reset_or_trans_valid_a2[yy][xx], clk, Yy[yy].Xx_TB_GEN_reset_or_trans_valid_a1[xx], 1'b1, `SP__GATING_OVERRIDE);
+            clk_gate gen_clkP_Yy_Xx_TB_GEN_trans_valid_a2(clkP_Yy_Xx_TB_GEN_trans_valid_a2[yy][xx], clk, 1'b1, Yy[yy].Xx_TB_GEN_trans_valid_a1[xx], `SP__GATING_OVERRIDE);
 
 
          //
          // Scope: |tb_out
          //
 
-            clk_gate gen_clkP_Yy_Xx_TB_OUT_trans_valid_a2(clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx], clk, 1'b1, (b_Yy[yy].Xx_TB_OUT_trans_valid_a1[xx] ? 1'b1 : 1'bx), 1'b0);
+            clk_gate gen_clkP_Yy_Xx_TB_OUT_trans_valid_a2(clkP_Yy_Xx_TB_OUT_trans_valid_a2[yy][xx], clk, 1'b1, b_Yy[yy].Xx_TB_OUT_trans_valid_a1[xx], `SP__GATING_OVERRIDE);
 
             //
             // Scope: >fifos_out
             //
 
-               clk_gate gen_clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1(clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx], clk, 1'b1, (b_Yy[yy].Xx_TB_OUT_FifosOut_fifo_trans_avail_a0[xx] ? 1'b1 : 1'bx), 1'b0);
+               clk_gate gen_clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1(clkP_Yy_Xx_TB_OUT_FifosOut_fifo_trans_avail_a1[yy][xx], clk, 1'b1, b_Yy[yy].Xx_TB_OUT_FifosOut_fifo_trans_avail_a0[xx], `SP__GATING_OVERRIDE);
 
 
       end

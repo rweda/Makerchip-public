@@ -340,6 +340,12 @@ include "view_lib.blade"
   p
     button.btn.mc-tutorial-btn(type="button" onclick="ide.openWarpVDemo()")
       | Open Compiler Explorer + WARP-V
+  p
+    | Separately from this course, a set of
+    <a>(href="https://stevehoover.github.io/ce-warpv-course-materials/", onclick="ide.openThirdPartyView('Worksheets', 'iframe', 'ide', {contentUrl: this.href}); return false")
+      | Software&ndash;Hardware Stack Activities
+    | offers five guided worksheets that use this same environment to trace a program from C source
+    | to its execution in the CPU pipeline.
 
 
   a(name="fpga")

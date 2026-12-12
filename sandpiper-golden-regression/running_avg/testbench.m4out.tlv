@@ -16,6 +16,8 @@ module top_top();
 logic clk, reset;      // Generated in this module for DUT.
 logic passed, failed;  // Returned from DUT to this module.  Passed must assert before
                        //   max cycles, without failed having asserted.  Failed can be undriven.
+logic failed_known = 1'b0;  // Failed has been driven (0 or 1), so it fails if X or Z.
+always @(posedge clk) if (failed === 1'b0 || failed === 1'b1) failed_known <= 1'b1;
 logic [15:0] cyc_cnt;
 
 
@@ -48,9 +50,9 @@ initial begin
    cyc_cnt = '0;
    for (int cyc = 0; cyc < 2000; cyc++) begin
       // Failed
-      if (failed === 1'b1) begin
+      if (failed === 1'b1 || (failed_known && failed !== 1'b0)) begin
          FAILED: assert(1'b1) begin
-            $display("Failed!!!  Error condition asserted.");
+            $display("Failed!!!  Error condition asserted (or unknown).");
             $finish;
          end
       end

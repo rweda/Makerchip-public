@@ -2,8 +2,72 @@
 // Redwood EDA, LLC does not claim intellectual property rights to this file and provides no warranty regarding its correctness or quality.
 
 
-// For silencing unused signal messages.
+// SandPiper header (sandpiper.vh, which documents it), inlined without comments for this encapsulated project.
+`ifndef SANDPIPER_VH
+`define SANDPIPER_VH
+`define SP__HEADER_1
+`define SP__STRINGIFY(text) `"text`"
+`ifdef SYNTHESIS
+   `define SP__NO_XINJ
+   `define SP__CONFIG synthesis
+`elsif SP_PHYS
+   `define SP__NO_XINJ
+   `define SP__CONFIG the physical model (SP_PHYS)
+`elsif FORMAL
+   `define SP__CONFIG formal verification (FORMAL)
+`else
+   `define SP__SIM
+   `define SP__CONFIG simulation
+`endif
+`ifdef SP__NO_XINJ
+   `define SP__GATING_OVERRIDE 1'b0
+   `define SP__CONFIG_XINJ no X-injection
+`else
+   `define SP__GATING_OVERRIDE 1'b1
+   `define SP__CONFIG_XINJ X-injection (overriding pipesignal clock gating/enabling)
+`endif
+`ifdef SP_UNASSIGNED_VALUE
+   `define SP__UNASSIGNED(width, rand) {width{1'b`SP_UNASSIGNED_VALUE}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED unassigned signals from SP_UNASSIGNED_VALUE
+`elsif SP__SIM
+   `define SP__UNASSIGNED(width, rand) rand
+   `define SP__RANDOM ($random() ^ {31'b0, clk})
+   `define SP__CONFIG_UNASSIGNED random values for unassigned signals
+`else
+   `define SP__ERROR_UNASSIGNED
+   `define SP__UNASSIGNED(width, rand) {width{1'bx}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED errors for unassigned signals (see SP_UNASSIGNED_VALUE)
+`endif
+`ifdef SP_NO_DEBUG_SIGS
+   `define SP__CONFIG_DEBUG no debug signals
+`else
+   `define SP__CONFIG_DEBUG debug signals
+`endif
+`ifdef WHEN
+   !!!ERROR: WHEN macro already defined
+`else
+   `ifdef SP__NO_XINJ
+      `define WHEN(valid_sig)
+   `else
+      `define WHEN(valid_sig) !valid_sig ? 'x :
+   `endif
+`endif
 `define BOGUS_USE(ignore)
+`endif
+
+
+`ifndef SP__HEADER_1
+   $error("SandPiper: The SandPiper header (sandpiper.vh) in effect is not the one this file was generated with (revision 1).  SandPiper output compiled together must have the same header (as from the same SandPiper version), and, for a non-default project, that of the sandpiper.vh on the include path.");
+`endif
+
+
+`ifndef SYNTHESIS
+   `ifndef SP_QUIET
+      $info(`SP__STRINGIFY(SandPiper configuration: `SP__CONFIG; no X-injection (--2state).));
+   `endif
+`endif
 
 
 
@@ -14,7 +78,7 @@
 //
 
 // For |pipe0$sig_a.
-logic w_PIPE0_sig_a_a1;
+logic PIPE0_sig_a_a1;
 logic PIPE0_sig_a_a2;
 logic PIPE0_sig_a_a3;
 logic PIPE0_sig_a_a4;
@@ -23,7 +87,7 @@ logic PIPE0_sig_a_a6;
 logic PIPE0_sig_a_a6L;
 
 // For |pipe0$sig_b.
-logic w_PIPE0_sig_b_a4L;
+logic PIPE0_sig_b_a4L;
 logic PIPE0_sig_b_a5L;
 logic PIPE0_sig_b_a6L;
 logic PIPE0_sig_b_a7L;
@@ -43,14 +107,14 @@ logic PIPE0_sig_c_a8;
 logic PIPE0_sig_c_a8L;
 
 // For |pipe0$sig_f.
-type_t w_PIPE0_sig_f_a1;
+type_t PIPE0_sig_f_a1;
 type_t PIPE0_sig_f_a2;
 type_t PIPE0_sig_f_a3;
 type_t PIPE0_sig_f_a4;
 type_t PIPE0_sig_f_a4L;
 
 // For |pipe0$sig_g.
-logic w_PIPE0_sig_g_a1;
+logic PIPE0_sig_g_a1;
 logic PIPE0_sig_g_a2;
 logic PIPE0_sig_g_a3;
 logic PIPE0_sig_g_a4;
@@ -91,7 +155,7 @@ logic clkP_PIPE0_valid_a9 ;
    //
 
       // Staging of $sig_a.
-      always_ff @(posedge clkP_PIPE0_valid_a2) PIPE0_sig_a_a2 <= w_PIPE0_sig_a_a1;
+      always_ff @(posedge clkP_PIPE0_valid_a2) PIPE0_sig_a_a2 <= PIPE0_sig_a_a1;
       always_ff @(posedge clkP_PIPE0_valid_a3) PIPE0_sig_a_a3 <= PIPE0_sig_a_a2;
       always_ff @(posedge clkP_PIPE0_valid_a4) PIPE0_sig_a_a4 <= PIPE0_sig_a_a3;
       always_ff @(posedge clkP_PIPE0_valid_a5) PIPE0_sig_a_a5 <= PIPE0_sig_a_a4;
@@ -99,7 +163,7 @@ logic clkP_PIPE0_valid_a9 ;
       always_latch if(clkP_PIPE0_valid_a6L) PIPE0_sig_a_a6L <= PIPE0_sig_a_a6;
 
       // Staging of $sig_b.
-      always_ff @(posedge clkP_PIPE0_valid_a5L) PIPE0_sig_b_a5L <= w_PIPE0_sig_b_a4L;
+      always_ff @(posedge clkP_PIPE0_valid_a5L) PIPE0_sig_b_a5L <= PIPE0_sig_b_a4L;
       always_ff @(posedge clkP_PIPE0_valid_a6L) PIPE0_sig_b_a6L <= PIPE0_sig_b_a5L;
       always_ff @(posedge clkP_PIPE0_valid_a7L) PIPE0_sig_b_a7L <= PIPE0_sig_b_a6L;
       always_ff @(posedge clkP_PIPE0_valid_a8L) PIPE0_sig_b_a8L <= PIPE0_sig_b_a7L;
@@ -117,13 +181,13 @@ logic clkP_PIPE0_valid_a9 ;
       always_latch if(n_clk) PIPE0_sig_c_a8L <= PIPE0_sig_c_a8;
 
       // Staging of $sig_f.
-      always_ff @(posedge clkP_PIPE0_valid_a2) PIPE0_sig_f_a2 <= w_PIPE0_sig_f_a1;
+      always_ff @(posedge clkP_PIPE0_valid_a2) PIPE0_sig_f_a2 <= PIPE0_sig_f_a1;
       always_ff @(posedge clkP_PIPE0_valid_a3) PIPE0_sig_f_a3 <= PIPE0_sig_f_a2;
       always_ff @(posedge clkP_PIPE0_valid_a4) PIPE0_sig_f_a4 <= PIPE0_sig_f_a3;
       always_latch if(clkP_PIPE0_valid_a4L) PIPE0_sig_f_a4L <= PIPE0_sig_f_a4;
 
       // Staging of $sig_g.
-      always_ff @(posedge clkP_PIPE0_valid_a2) PIPE0_sig_g_a2 <= w_PIPE0_sig_g_a1;
+      always_ff @(posedge clkP_PIPE0_valid_a2) PIPE0_sig_g_a2 <= PIPE0_sig_g_a1;
       always_ff @(posedge clkP_PIPE0_valid_a3) PIPE0_sig_g_a3 <= PIPE0_sig_g_a2;
       always_ff @(posedge clkP_PIPE0_valid_a4) PIPE0_sig_g_a4 <= PIPE0_sig_g_a3;
       always_latch if(clkP_PIPE0_valid_a4L) PIPE0_sig_g_a4L <= PIPE0_sig_g_a4;

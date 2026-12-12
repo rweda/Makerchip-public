@@ -63,9 +63,12 @@ To embed Makerchip in your application:
    const { code } = await ide.getCode();  // Get current (default) code
    ```
 
-   The IDE asks the user to accept the Makerchip Terms of Service and Privacy Policy. Remembering
-   the acceptance, as above, avoids asking on every page load. By passing `termsAcceptedAt`, you
-   attest that the user accepted (see the `termsAcceptedAt` option of `IdePlugin`).
+   Before sending the user's code to Makerchip (at the first compile, other than of the default
+   code, unmodified), the IDE asks the user to accept the Makerchip Terms of Service and Privacy
+   Policy, including for your `compile()` calls, which wait for the answer. Remembering the
+   acceptance, as above, avoids asking on every page load. By passing `termsAcceptedAt`, you attest
+   that the user accepted (see the `termsAcceptedAt` option of `IdePlugin`); it is the only way
+   to skip the question.
 
 4. Create other derived IDEs and instantiate as many of them as you like:
 

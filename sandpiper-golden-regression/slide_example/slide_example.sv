@@ -33,8 +33,72 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // Redwood EDA, LLC does not claim intellectual property rights to this file and provides no warranty regarding its correctness or quality.
 
 
-// For silencing unused signal messages.
+// SandPiper header (sandpiper.vh, which documents it), inlined without comments for this encapsulated project.
+`ifndef SANDPIPER_VH
+`define SANDPIPER_VH
+`define SP__HEADER_1
+`define SP__STRINGIFY(text) `"text`"
+`ifdef SYNTHESIS
+   `define SP__NO_XINJ
+   `define SP__CONFIG synthesis
+`elsif SP_PHYS
+   `define SP__NO_XINJ
+   `define SP__CONFIG the physical model (SP_PHYS)
+`elsif FORMAL
+   `define SP__CONFIG formal verification (FORMAL)
+`else
+   `define SP__SIM
+   `define SP__CONFIG simulation
+`endif
+`ifdef SP__NO_XINJ
+   `define SP__GATING_OVERRIDE 1'b0
+   `define SP__CONFIG_XINJ no X-injection
+`else
+   `define SP__GATING_OVERRIDE 1'b1
+   `define SP__CONFIG_XINJ X-injection (overriding pipesignal clock gating/enabling)
+`endif
+`ifdef SP_UNASSIGNED_VALUE
+   `define SP__UNASSIGNED(width, rand) {width{1'b`SP_UNASSIGNED_VALUE}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED unassigned signals from SP_UNASSIGNED_VALUE
+`elsif SP__SIM
+   `define SP__UNASSIGNED(width, rand) rand
+   `define SP__RANDOM ($random() ^ {31'b0, clk})
+   `define SP__CONFIG_UNASSIGNED random values for unassigned signals
+`else
+   `define SP__ERROR_UNASSIGNED
+   `define SP__UNASSIGNED(width, rand) {width{1'bx}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED errors for unassigned signals (see SP_UNASSIGNED_VALUE)
+`endif
+`ifdef SP_NO_DEBUG_SIGS
+   `define SP__CONFIG_DEBUG no debug signals
+`else
+   `define SP__CONFIG_DEBUG debug signals
+`endif
+`ifdef WHEN
+   !!!ERROR: WHEN macro already defined
+`else
+   `ifdef SP__NO_XINJ
+      `define WHEN(valid_sig)
+   `else
+      `define WHEN(valid_sig) !valid_sig ? 'x :
+   `endif
+`endif
 `define BOGUS_USE(ignore)
+`endif
+
+
+`ifndef SP__HEADER_1
+   $error("SandPiper: The SandPiper header (sandpiper.vh) in effect is not the one this file was generated with (revision 1).  SandPiper output compiled together must have the same header (as from the same SandPiper version), and, for a non-default project, that of the sandpiper.vh on the include path.");
+`endif
+
+
+`ifndef SYNTHESIS
+   `ifndef SP_QUIET
+      $info(`SP__STRINGIFY(SandPiper configuration: `SP__CONFIG; no X-injection (--2state).));
+   `endif
+`endif
 
 
 genvar inst;
@@ -79,15 +143,15 @@ logic FETCH_Inst_g3_immediate_op_a5 [3:0];
 logic FETCH_Inst_g3_immediate_op_a6 [3:0];
 
 // For |fetch>inst$immediate_op.
-logic w_FETCH_Inst_immediate_op_a1 [3:0];
+logic FETCH_Inst_immediate_op_a1 [3:0];
 logic FETCH_Inst_immediate_op_a2 [3:0];
 
 // For |fetch>inst$mem_op.
-logic w_FETCH_Inst_mem_op_a1 [3:0];
+logic FETCH_Inst_mem_op_a1 [3:0];
 logic FETCH_Inst_mem_op_a2 [3:0];
 
 // For |fetch>inst$stuff1.
-logic w_FETCH_Inst_stuff1_a2 [3:0];
+logic FETCH_Inst_stuff1_a2 [3:0];
 logic FETCH_Inst_stuff1_a3 [3:0];
 logic FETCH_Inst_stuff1_a4 [3:0];
 logic FETCH_Inst_stuff1_a5 [3:0];
@@ -95,7 +159,7 @@ logic FETCH_Inst_stuff1_a6 [3:0];
 logic FETCH_Inst_stuff1_a7 [3:0];
 
 // For |fetch>inst$stuff2.
-logic w_FETCH_Inst_stuff2_a2 [3:0];
+logic FETCH_Inst_stuff2_a2 [3:0];
 logic FETCH_Inst_stuff2_a3 [3:0];
 logic FETCH_Inst_stuff2_a4 [3:0];
 logic FETCH_Inst_stuff2_a5 [3:0];
@@ -154,7 +218,7 @@ logic PIPE3_git_a11;
 //
 
 // For |pipe6>inst$mem_addr.
-logic [50:0] w_PIPE6_Inst_mem_addr_a3L [3:0];
+logic [50:0] PIPE6_Inst_mem_addr_a3L [3:0];
 logic [50:0] PIPE6_Inst_mem_addr_a4L [3:0];
 
 // For |pipe6>inst$mem_addr_plus1.
@@ -175,7 +239,7 @@ logic PIPE6_Inst_valid_a3L [3:0];
 logic PIPE6_Inst_valid_a4L [3:0];
 
 // For |pipe6>inst$valid_mem_op.
-logic w_PIPE6_Inst_valid_mem_op_a1 [3:0];
+logic PIPE6_Inst_valid_mem_op_a1 [3:0];
 
 // Clock signals.
 logic clkP_PIPE6_Inst_valid_a4L [3:0];
@@ -222,20 +286,20 @@ logic PIPE7_foo_a1;
          always_ff @(posedge clk) FETCH_Inst_g3_immediate_op_a6[inst] <= FETCH_Inst_g3_immediate_op_a5[inst];
 
          // Staging of $immediate_op.
-         always_ff @(posedge clkP_FETCH_valid_a2) FETCH_Inst_immediate_op_a2[inst] <= w_FETCH_Inst_immediate_op_a1[inst];
+         always_ff @(posedge clkP_FETCH_valid_a2) FETCH_Inst_immediate_op_a2[inst] <= FETCH_Inst_immediate_op_a1[inst];
 
          // Staging of $mem_op.
-         always_ff @(posedge clkP_FETCH_valid_a2) FETCH_Inst_mem_op_a2[inst] <= w_FETCH_Inst_mem_op_a1[inst];
+         always_ff @(posedge clkP_FETCH_valid_a2) FETCH_Inst_mem_op_a2[inst] <= FETCH_Inst_mem_op_a1[inst];
 
          // Staging of $stuff1.
-         always_ff @(posedge clkP_FETCH_Inst_g3_immediate_op_a3[inst]) FETCH_Inst_stuff1_a3[inst] <= w_FETCH_Inst_stuff1_a2[inst];
+         always_ff @(posedge clkP_FETCH_Inst_g3_immediate_op_a3[inst]) FETCH_Inst_stuff1_a3[inst] <= FETCH_Inst_stuff1_a2[inst];
          always_ff @(posedge clkP_FETCH_Inst_g3_immediate_op_a4[inst]) FETCH_Inst_stuff1_a4[inst] <= FETCH_Inst_stuff1_a3[inst];
          always_ff @(posedge clkP_FETCH_Inst_g3_immediate_op_a5[inst]) FETCH_Inst_stuff1_a5[inst] <= FETCH_Inst_stuff1_a4[inst];
          always_ff @(posedge clkP_FETCH_Inst_g3_immediate_op_a6[inst]) FETCH_Inst_stuff1_a6[inst] <= FETCH_Inst_stuff1_a5[inst];
          always_ff @(posedge clkP_FETCH_Inst_g3_immediate_op_a7[inst]) FETCH_Inst_stuff1_a7[inst] <= FETCH_Inst_stuff1_a6[inst];
 
          // Staging of $stuff2.
-         always_ff @(posedge clkP_FETCH_Inst_g1_mem_op_a3[inst]) FETCH_Inst_stuff2_a3[inst] <= w_FETCH_Inst_stuff2_a2[inst];
+         always_ff @(posedge clkP_FETCH_Inst_g1_mem_op_a3[inst]) FETCH_Inst_stuff2_a3[inst] <= FETCH_Inst_stuff2_a2[inst];
          always_ff @(posedge clkP_FETCH_Inst_g1_mem_op_a4[inst]) FETCH_Inst_stuff2_a4[inst] <= FETCH_Inst_stuff2_a3[inst];
          always_ff @(posedge clkP_FETCH_Inst_g1_mem_op_a5[inst]) FETCH_Inst_stuff2_a5[inst] <= FETCH_Inst_stuff2_a4[inst];
          always_ff @(posedge clkP_FETCH_Inst_g1_mem_op_a6[inst]) FETCH_Inst_stuff2_a6[inst] <= FETCH_Inst_stuff2_a5[inst];
@@ -283,7 +347,7 @@ logic PIPE7_foo_a1;
       //
       for (inst = 0; inst <= 3; inst++) begin : L1gen_PIPE6_Inst
          // Staging of $mem_addr.
-         always_ff @(posedge clkP_PIPE6_Inst_valid_a4L[inst]) PIPE6_Inst_mem_addr_a4L[inst][50:0] <= w_PIPE6_Inst_mem_addr_a3L[inst][50:0];
+         always_ff @(posedge clkP_PIPE6_Inst_valid_a4L[inst]) PIPE6_Inst_mem_addr_a4L[inst][50:0] <= PIPE6_Inst_mem_addr_a3L[inst][50:0];
 
          // Staging of $raw_inst.
          always_ff @(posedge clkPV_sv_val) PIPE6_Inst_raw_inst_a2[inst] <= PIPE6_Inst_raw_inst_a1[inst];
@@ -354,16 +418,16 @@ logic PIPE7_foo_a1;
       //_?$valid
          for (inst = 0; inst <= 3; inst++) begin : L1_FETCH_Inst //_>inst
             //_@1
-               assign w_FETCH_Inst_mem_op_a1[inst] = decode;
-               assign w_FETCH_Inst_immediate_op_a1[inst] = decode;
+               assign FETCH_Inst_mem_op_a1[inst] = decode;
+               assign FETCH_Inst_immediate_op_a1[inst] = decode;
             //_?$mem_op
                //_?$immediate_op
                   //_@2
-                     assign w_FETCH_Inst_stuff1_a2[inst] = exp;
+                     assign FETCH_Inst_stuff1_a2[inst] = exp;
             //_?$immediate_op
                //_?$mem_op
                   //_@2
-                     assign w_FETCH_Inst_stuff2_a2[inst] = exp;
+                     assign FETCH_Inst_stuff2_a2[inst] = exp;
             //_@7
                `BOGUS_USE(FETCH_Inst_stuff1_a7[inst], FETCH_Inst_stuff2_a7[inst]) end
    //_|pipe6
@@ -376,10 +440,10 @@ logic PIPE7_foo_a1;
          //_?*sv_val
             //_@1
                assign PIPE6_Inst_raw_inst_a1[inst] = ...;
-               assign w_PIPE6_Inst_valid_mem_op_a1[inst] = PIPE6_Inst_raw_inst_a1[inst] == 2'b01;
+               assign PIPE6_Inst_valid_mem_op_a1[inst] = PIPE6_Inst_raw_inst_a1[inst] == 2'b01;
             //_?$valid
                //_@3.1
-                  assign w_PIPE6_Inst_mem_addr_a3L[inst][50:0] = /*$op_a +*/ PIPE6_Inst_raw_inst_a3L[inst];
+                  assign PIPE6_Inst_mem_addr_a3L[inst][50:0] = /*$op_a +*/ PIPE6_Inst_raw_inst_a3L[inst];
                //_@4.1
                   assign PIPE6_Inst_mem_addr_plus1_a4L[inst][50:0] = PIPE6_Inst_mem_addr_a4L[inst] | 51'b1;   // BUG: Enable for the clock producing $mem_addr@4L is not created.
                   `BOGUS_USE(PIPE6_Inst_mem_addr_plus1_a4L[inst]) end
@@ -400,7 +464,3 @@ logic PIPE7_foo_a1;
       //_@1
          `MACRO(PIPE3_add_a0 + PIPE3_git_a11)
 
-
-
-// Undefine macros defined by SandPiper.
-`undef BOGUS_USE

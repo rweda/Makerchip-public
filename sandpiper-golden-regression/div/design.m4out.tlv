@@ -93,13 +93,16 @@ module div(input logic clk, input logic reset, input logic [15:0] cyc_cnt, outpu
             $next_remainder[7:0] = {$remainder[3:0], 4'b0} -
                                    ({4'b0, $quotient_digit[3:0]} * {4'b0, $bb[3:0]});
          @3
-            // Accumulate $quotient_digit by shifting into $Quotient.
-            // Need to accumulate two results since we can perform two interleaved computations.
-            /result[1:0]
-               $quotient[15:0] =
-                  |calc$calc_valid && (#result == |calc$odd) ? {>>1$quotient[11:0], |calc$quotient_digit[3:0]}
-                                                             : $RETAIN;
             $quotient[15:0] = /result[$odd]$quotient;
+      @3
+         // Accumulate $quotient_digit by shifting into $Quotient.
+         // Need to accumulate two results since we can perform two interleaved computations.
+         // (Not under ?$calc_valid: each result is retained through the other computation's transactions,
+         // which may be invalid.)
+         /result[1:0]
+            $quotient[15:0] =
+               |calc$calc_valid && (#result == |calc$odd) ? {>>1$quotient[11:0], |calc$quotient_digit[3:0]}
+                                                          : $RETAIN;
 
 
 
@@ -138,7 +141,7 @@ module div(input logic clk, input logic reset, input logic [15:0] cyc_cnt, outpu
 !        *passed = $CycCnt > 16'd40;
 !        *failed = $Error1 || $Error2 || $Error3;
 
-      \source run/gen/div/design.tlv 53   // Instantiated from run/gen/div/design.tlv, 142 as: m4+foo()
+      \source run/gen/div/design.tlv 53   // Instantiated from run/gen/div/design.tlv, 145 as: m4+foo()
       \end_source
            
  

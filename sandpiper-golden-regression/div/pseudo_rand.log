@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --webContent  --debugSigs --compiler=modelsim -p default --outdir=run/gen/div -i run/gen/div/pseudo_rand.m4out.tlv -o pseudo_rand.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --webContent  --debugSigs --2state --clkGate --compiler=modelsim -p default --outdir=run/gen/div -i run/gen/div/pseudo_rand.m4out.tlv -o pseudo_rand.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):

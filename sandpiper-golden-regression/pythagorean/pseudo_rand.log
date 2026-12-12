@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --noline --xinj --xclk --compiler=modelsim -p default --outdir=run/gen/pythagorean -i run/gen/pythagorean/pseudo_rand.m4out.tlv -o pseudo_rand.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --noline --compiler=modelsim -p default --outdir=run/gen/pythagorean -i run/gen/pythagorean/pseudo_rand.m4out.tlv -o pseudo_rand.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):

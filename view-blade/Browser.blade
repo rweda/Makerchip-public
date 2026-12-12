@@ -12,6 +12,9 @@
       //- Reparented to <body> and positioned as a fixed flyout by Browser.showFavMenu so it paints
       //- above the body-level iframe overlay layer (see Browser.coffee); z-index tops the overlay's 50.
       .mc-browser-favorites(style="display:none; position:fixed; min-width:160px; border-radius:4px; z-index:10000;")
+    //- Shown only where private frames are supported; title and .active set by Browser.load.
+    button.mc-browser-cookie(style="display:none; border-radius:4px; padding:4px 8px; cursor:pointer;")
+      i.fa-solid.fa-cookie-bite
     button.mc-browser-popout(title="Open in its own view" aria-label="Open in its own view" style="border-radius:4px; padding:4px 8px; cursor:pointer;")
       i.fa-solid.fa-arrow-turn-up
     button.mc-browser-close(title="Done navigating; close address bar" aria-label="Done navigating; close address bar" style="border-radius:4px; padding:4px 8px; cursor:pointer;")

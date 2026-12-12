@@ -2,20 +2,71 @@
 // Redwood EDA, LLC does not claim intellectual property rights to this file and provides no warranty regarding its correctness or quality.
 
 
-// For silencing unused signal messages.
-`define BOGUS_USE(ignore)
-
-
-// For X injection on assignments, disabled by SYNTHESIS (or the deprecated SP_PHYS).
-`ifdef WHEN
-   $warning("WHEN macro redefined.");
-`endif
-`ifdef SP_PHYS
-   `define WHEN(valid_sig)
-`elsif SYNTHESIS
-   `define WHEN(valid_sig)
+// SandPiper header (sandpiper.vh, which documents it), inlined without comments for this encapsulated project.
+`ifndef SANDPIPER_VH
+`define SANDPIPER_VH
+`define SP__HEADER_1
+`define SP__STRINGIFY(text) `"text`"
+`ifdef SYNTHESIS
+   `define SP__NO_XINJ
+   `define SP__CONFIG synthesis
+`elsif SP_PHYS
+   `define SP__NO_XINJ
+   `define SP__CONFIG the physical model (SP_PHYS)
+`elsif FORMAL
+   `define SP__CONFIG formal verification (FORMAL)
 `else
-   `define WHEN(valid_sig) !valid_sig ? 'x :
+   `define SP__SIM
+   `define SP__CONFIG simulation
+`endif
+`ifdef SP__NO_XINJ
+   `define SP__GATING_OVERRIDE 1'b0
+   `define SP__CONFIG_XINJ no X-injection
+`else
+   `define SP__GATING_OVERRIDE 1'b1
+   `define SP__CONFIG_XINJ X-injection (overriding pipesignal clock gating/enabling)
+`endif
+`ifdef SP_UNASSIGNED_VALUE
+   `define SP__UNASSIGNED(width, rand) {width{1'b`SP_UNASSIGNED_VALUE}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED unassigned signals from SP_UNASSIGNED_VALUE
+`elsif SP__SIM
+   `define SP__UNASSIGNED(width, rand) rand
+   `define SP__RANDOM ($random() ^ {31'b0, clk})
+   `define SP__CONFIG_UNASSIGNED random values for unassigned signals
+`else
+   `define SP__ERROR_UNASSIGNED
+   `define SP__UNASSIGNED(width, rand) {width{1'bx}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED errors for unassigned signals (see SP_UNASSIGNED_VALUE)
+`endif
+`ifdef SP_NO_DEBUG_SIGS
+   `define SP__CONFIG_DEBUG no debug signals
+`else
+   `define SP__CONFIG_DEBUG debug signals
+`endif
+`ifdef WHEN
+   !!!ERROR: WHEN macro already defined
+`else
+   `ifdef SP__NO_XINJ
+      `define WHEN(valid_sig)
+   `else
+      `define WHEN(valid_sig) !valid_sig ? 'x :
+   `endif
+`endif
+`define BOGUS_USE(ignore)
+`endif
+
+
+`ifndef SP__HEADER_1
+   $error("SandPiper: The SandPiper header (sandpiper.vh) in effect is not the one this file was generated with (revision 1).  SandPiper output compiled together must have the same header (as from the same SandPiper version), and, for a non-default project, that of the sandpiper.vh on the include path.");
+`endif
+
+
+`ifndef SYNTHESIS
+   `ifndef SP_QUIET
+      $info(`SP__STRINGIFY(SandPiper configuration: `SP__CONFIG; `SP__CONFIG_XINJ.));
+   `endif
 `endif
 
 
@@ -215,8 +266,10 @@ logic clkP_Tb_RingStop_SEND_trans_valid_a1 [RING_STOPS-1:0];
 
                // Inject X when invalid.
                assign L1c_RingStop[ring_stop].L1_Pipe2_FIFO2_OUT_Trans_dest_a0 = `WHEN(L1c_RingStop[ring_stop].L1_Pipe2_FIFO2_OUT_trans_valid_a0) L1c_RingStop[ring_stop].w_L1_Pipe2_FIFO2_OUT_Trans_dest_a0;
+               // Inject X when invalid.
+               assign L1c_RingStop[ring_stop].L1_Pipe2_FIFO2_OUT_Trans_sender_a0 = `WHEN(L1c_RingStop[ring_stop].L1_Pipe2_FIFO2_OUT_trans_valid_a0) L1c_RingStop[ring_stop].w_L1_Pipe2_FIFO2_OUT_Trans_sender_a0;
                // Staging of $sender.
-               always_ff @(posedge clkP_RingStop_Pipe2_FIFO2_OUT_trans_valid_a1[ring_stop]) L1c_RingStop[ring_stop].L1_Pipe2_FIFO2_OUT_Trans_sender_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].w_L1_Pipe2_FIFO2_OUT_Trans_sender_a0[RING_STOPS_WIDTH-1:0];
+               always_ff @(posedge clkP_RingStop_Pipe2_FIFO2_OUT_trans_valid_a1[ring_stop]) L1c_RingStop[ring_stop].L1_Pipe2_FIFO2_OUT_Trans_sender_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].L1_Pipe2_FIFO2_OUT_Trans_sender_a0[RING_STOPS_WIDTH-1:0];
 
 
 
@@ -319,8 +372,10 @@ logic clkP_Tb_RingStop_SEND_trans_valid_a1 [RING_STOPS-1:0];
                // Staging of $dest.
                always_ff @(posedge clkP_RingStop_StallPipe_FIFO_OUT_trans_valid_a1[ring_stop]) L1c_RingStop[ring_stop].L1_StallPipe_FIFO_OUT_Trans_dest_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].L1_StallPipe_FIFO_OUT_Trans_dest_a0[RING_STOPS_WIDTH-1:0];
 
+               // Inject X when invalid.
+               assign L1c_RingStop[ring_stop].L1_StallPipe_FIFO_OUT_Trans_sender_a0 = `WHEN(L1c_RingStop[ring_stop].L1_StallPipe_FIFO_OUT_trans_valid_a0) L1c_RingStop[ring_stop].w_L1_StallPipe_FIFO_OUT_Trans_sender_a0;
                // Staging of $sender.
-               always_ff @(posedge clkP_RingStop_StallPipe_FIFO_OUT_trans_valid_a1[ring_stop]) L1c_RingStop[ring_stop].L1_StallPipe_FIFO_OUT_Trans_sender_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].w_L1_StallPipe_FIFO_OUT_Trans_sender_a0[RING_STOPS_WIDTH-1:0];
+               always_ff @(posedge clkP_RingStop_StallPipe_FIFO_OUT_trans_valid_a1[ring_stop]) L1c_RingStop[ring_stop].L1_StallPipe_FIFO_OUT_Trans_sender_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].L1_StallPipe_FIFO_OUT_Trans_sender_a0[RING_STOPS_WIDTH-1:0];
 
 
 
@@ -342,8 +397,10 @@ logic clkP_Tb_RingStop_SEND_trans_valid_a1 [RING_STOPS-1:0];
                // Staging of $dest.
                always_ff @(posedge clkP_RingStop_StallPipe_STALL0_trans_valid_a1[ring_stop]) L1c_RingStop[ring_stop].L1_StallPipe_STALL0_Trans_dest_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].L1_StallPipe_STALL0_Trans_dest_a0[RING_STOPS_WIDTH-1:0];
 
+               // Inject X when invalid.
+               assign L1c_RingStop[ring_stop].L1_StallPipe_STALL0_Trans_sender_a0 = `WHEN(L1c_RingStop[ring_stop].L1_StallPipe_STALL0_trans_valid_a0) L1c_RingStop[ring_stop].w_L1_StallPipe_STALL0_Trans_sender_a0;
                // Staging of $sender.
-               always_ff @(posedge clkP_RingStop_StallPipe_STALL0_trans_valid_a1[ring_stop]) L1c_RingStop[ring_stop].L1_StallPipe_STALL0_Trans_sender_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].w_L1_StallPipe_STALL0_Trans_sender_a0[RING_STOPS_WIDTH-1:0];
+               always_ff @(posedge clkP_RingStop_StallPipe_STALL0_trans_valid_a1[ring_stop]) L1c_RingStop[ring_stop].L1_StallPipe_STALL0_Trans_sender_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].L1_StallPipe_STALL0_Trans_sender_a0[RING_STOPS_WIDTH-1:0];
 
 
 
@@ -365,8 +422,10 @@ logic clkP_Tb_RingStop_SEND_trans_valid_a1 [RING_STOPS-1:0];
                // Staging of $dest.
                always_ff @(posedge clkP_RingStop_StallPipe_STALL1_trans_avail_a1[ring_stop]) L1c_RingStop[ring_stop].L1_StallPipe_STALL1_Trans_dest_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].L1_StallPipe_STALL1_Trans_dest_a0[RING_STOPS_WIDTH-1:0];
 
+               // Inject X when invalid.
+               assign L1c_RingStop[ring_stop].L1_StallPipe_STALL1_Trans_sender_a0 = `WHEN(L1c_RingStop[ring_stop].L1_StallPipe_STALL1_trans_avail_a0) L1c_RingStop[ring_stop].w_L1_StallPipe_STALL1_Trans_sender_a0;
                // Staging of $sender.
-               always_ff @(posedge clkP_RingStop_StallPipe_STALL1_trans_avail_a1[ring_stop]) L1c_RingStop[ring_stop].L1_StallPipe_STALL1_Trans_sender_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].w_L1_StallPipe_STALL1_Trans_sender_a0[RING_STOPS_WIDTH-1:0];
+               always_ff @(posedge clkP_RingStop_StallPipe_STALL1_trans_avail_a1[ring_stop]) L1c_RingStop[ring_stop].L1_StallPipe_STALL1_Trans_sender_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].L1_StallPipe_STALL1_Trans_sender_a0[RING_STOPS_WIDTH-1:0];
 
 
 
@@ -404,8 +463,10 @@ logic clkP_Tb_RingStop_SEND_trans_valid_a1 [RING_STOPS-1:0];
                // Staging of $dest.
                always_ff @(posedge clkP_RingStop_StallPipe_STALL2_trans_avail_a1[ring_stop]) L1c_RingStop[ring_stop].L1_StallPipe_STALL2_Trans_dest_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].L1_StallPipe_STALL2_Trans_dest_a0[RING_STOPS_WIDTH-1:0];
 
+               // Inject X when invalid.
+               assign L1c_RingStop[ring_stop].L1_StallPipe_STALL2_Trans_sender_a0 = `WHEN(L1c_RingStop[ring_stop].L1_StallPipe_STALL2_trans_avail_a0) L1c_RingStop[ring_stop].w_L1_StallPipe_STALL2_Trans_sender_a0;
                // Staging of $sender.
-               always_ff @(posedge clkP_RingStop_StallPipe_STALL2_trans_avail_a1[ring_stop]) L1c_RingStop[ring_stop].L1_StallPipe_STALL2_Trans_sender_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].w_L1_StallPipe_STALL2_Trans_sender_a0[RING_STOPS_WIDTH-1:0];
+               always_ff @(posedge clkP_RingStop_StallPipe_STALL2_trans_avail_a1[ring_stop]) L1c_RingStop[ring_stop].L1_StallPipe_STALL2_Trans_sender_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].L1_StallPipe_STALL2_Trans_sender_a0[RING_STOPS_WIDTH-1:0];
 
 
 
@@ -506,8 +567,10 @@ logic clkP_Tb_RingStop_SEND_trans_valid_a1 [RING_STOPS-1:0];
             // Staging of $dest.
             always_ff @(posedge clkP_RingStop_ARB_OUT_trans_valid_a1[ring_stop]) L1c_RingStop[ring_stop].L1_ARB_OUT_Trans_dest_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].L1_ARB_OUT_Trans_dest_a0[RING_STOPS_WIDTH-1:0];
 
+            // Inject X when invalid.
+            assign L1c_RingStop[ring_stop].L1_ARB_OUT_Trans_sender_a0 = `WHEN(L1c_RingStop[ring_stop].L1_ARB_OUT_trans_valid_a0) L1c_RingStop[ring_stop].w_L1_ARB_OUT_Trans_sender_a0;
             // Staging of $sender.
-            always_ff @(posedge clkP_RingStop_ARB_OUT_trans_valid_a1[ring_stop]) L1c_RingStop[ring_stop].L1_ARB_OUT_Trans_sender_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].w_L1_ARB_OUT_Trans_sender_a0[RING_STOPS_WIDTH-1:0];
+            always_ff @(posedge clkP_RingStop_ARB_OUT_trans_valid_a1[ring_stop]) L1c_RingStop[ring_stop].L1_ARB_OUT_Trans_sender_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].L1_ARB_OUT_Trans_sender_a0[RING_STOPS_WIDTH-1:0];
 
 
 
@@ -529,8 +592,10 @@ logic clkP_Tb_RingStop_SEND_trans_valid_a1 [RING_STOPS-1:0];
             // Staging of $dest.
             always_ff @(posedge clkP_RingStop_PIPE1_trans_valid_a1[ring_stop]) L1c_RingStop[ring_stop].L1_PIPE1_Trans_dest_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].L1_PIPE1_Trans_dest_a0[RING_STOPS_WIDTH-1:0];
 
+            // Inject X when invalid.
+            assign L1c_RingStop[ring_stop].L1_PIPE1_Trans_sender_a0 = `WHEN(L1c_RingStop[ring_stop].L1_PIPE1_trans_valid_a0) L1c_RingStop[ring_stop].w_L1_PIPE1_Trans_sender_a0;
             // Staging of $sender.
-            always_ff @(posedge clkP_RingStop_PIPE1_trans_valid_a1[ring_stop]) L1c_RingStop[ring_stop].L1_PIPE1_Trans_sender_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].w_L1_PIPE1_Trans_sender_a0[RING_STOPS_WIDTH-1:0];
+            always_ff @(posedge clkP_RingStop_PIPE1_trans_valid_a1[ring_stop]) L1c_RingStop[ring_stop].L1_PIPE1_Trans_sender_a1[RING_STOPS_WIDTH-1:0] <= L1c_RingStop[ring_stop].L1_PIPE1_Trans_sender_a0[RING_STOPS_WIDTH-1:0];
 
 
 
@@ -564,8 +629,10 @@ logic clkP_Tb_RingStop_SEND_trans_valid_a1 [RING_STOPS-1:0];
 
          // Inject X when invalid.
          assign L1_RingStop[ring_stop].L1_RING_IN_dest_a0 = `WHEN(L1_RingStop[ring_stop].L1_RING_IN_trans_valid_a0) L1_RingStop[ring_stop].w_L1_RING_IN_dest_a0;
+         // Inject X when invalid.
+         assign L1_RingStop[ring_stop].L1_RING_IN_sender_a0 = `WHEN(L1_RingStop[ring_stop].L1_RING_IN_trans_valid_a0) L1_RingStop[ring_stop].w_L1_RING_IN_sender_a0;
          // Staging of $sender.
-         always_ff @(posedge clkP_RingStop_RING_IN_trans_valid_a1[ring_stop]) L1_RingStop[ring_stop].L1_RING_IN_sender_a1[RING_STOPS_WIDTH-1:0] <= L1_RingStop[ring_stop].w_L1_RING_IN_sender_a0[RING_STOPS_WIDTH-1:0];
+         always_ff @(posedge clkP_RingStop_RING_IN_trans_valid_a1[ring_stop]) L1_RingStop[ring_stop].L1_RING_IN_sender_a1[RING_STOPS_WIDTH-1:0] <= L1_RingStop[ring_stop].L1_RING_IN_sender_a0[RING_STOPS_WIDTH-1:0];
 
 
 
@@ -691,7 +758,7 @@ logic clkP_Tb_RingStop_SEND_trans_valid_a1 [RING_STOPS-1:0];
          // Scope: |fifo2_out
          //
 
-            clk_gate gen_clkP_RingStop_Pipe2_FIFO2_OUT_trans_valid_a1(clkP_RingStop_Pipe2_FIFO2_OUT_trans_valid_a1[ring_stop], clk, 1'b1, (L1c_RingStop[ring_stop].L1_Pipe2_FIFO2_OUT_trans_valid_a0 ? 1'b1 : 1'bx), 1'b0);
+            clk_gate gen_clkP_RingStop_Pipe2_FIFO2_OUT_trans_valid_a1(clkP_RingStop_Pipe2_FIFO2_OUT_trans_valid_a1[ring_stop], clk, 1'b1, L1c_RingStop[ring_stop].L1_Pipe2_FIFO2_OUT_trans_valid_a0, `SP__GATING_OVERRIDE);
 
 
 
@@ -704,37 +771,37 @@ logic clkP_Tb_RingStop_SEND_trans_valid_a1 [RING_STOPS-1:0];
          // Scope: |fifo_out
          //
 
-            clk_gate gen_clkP_RingStop_StallPipe_FIFO_OUT_trans_valid_a1(clkP_RingStop_StallPipe_FIFO_OUT_trans_valid_a1[ring_stop], clk, 1'b1, (L1c_RingStop[ring_stop].L1_StallPipe_FIFO_OUT_trans_valid_a0 ? 1'b1 : 1'bx), 1'b0);
+            clk_gate gen_clkP_RingStop_StallPipe_FIFO_OUT_trans_valid_a1(clkP_RingStop_StallPipe_FIFO_OUT_trans_valid_a1[ring_stop], clk, 1'b1, L1c_RingStop[ring_stop].L1_StallPipe_FIFO_OUT_trans_valid_a0, `SP__GATING_OVERRIDE);
 
 
          //
          // Scope: |stall0
          //
 
-            clk_gate gen_clkP_RingStop_StallPipe_STALL0_trans_valid_a1(clkP_RingStop_StallPipe_STALL0_trans_valid_a1[ring_stop], clk, 1'b1, (L1c_RingStop[ring_stop].L1_StallPipe_STALL0_trans_valid_a0 ? 1'b1 : 1'bx), 1'b0);
+            clk_gate gen_clkP_RingStop_StallPipe_STALL0_trans_valid_a1(clkP_RingStop_StallPipe_STALL0_trans_valid_a1[ring_stop], clk, 1'b1, L1c_RingStop[ring_stop].L1_StallPipe_STALL0_trans_valid_a0, `SP__GATING_OVERRIDE);
 
 
          //
          // Scope: |stall1
          //
 
-            clk_gate gen_clkP_RingStop_StallPipe_STALL1_trans_avail_a1(clkP_RingStop_StallPipe_STALL1_trans_avail_a1[ring_stop], clk, 1'b1, (L1c_RingStop[ring_stop].L1_StallPipe_STALL1_trans_avail_a0 ? 1'b1 : 1'bx), 1'b0);
-            clk_gate gen_clkP_RingStop_StallPipe_STALL1_trans_valid_a1(clkP_RingStop_StallPipe_STALL1_trans_valid_a1[ring_stop], clk, 1'b1, (L1c_RingStop[ring_stop].L1_StallPipe_STALL1_trans_valid_a0 ? 1'b1 : 1'bx), 1'b0);
+            clk_gate gen_clkP_RingStop_StallPipe_STALL1_trans_avail_a1(clkP_RingStop_StallPipe_STALL1_trans_avail_a1[ring_stop], clk, 1'b1, L1c_RingStop[ring_stop].L1_StallPipe_STALL1_trans_avail_a0, `SP__GATING_OVERRIDE);
+            clk_gate gen_clkP_RingStop_StallPipe_STALL1_trans_valid_a1(clkP_RingStop_StallPipe_STALL1_trans_valid_a1[ring_stop], clk, 1'b1, L1c_RingStop[ring_stop].L1_StallPipe_STALL1_trans_valid_a0, `SP__GATING_OVERRIDE);
 
 
          //
          // Scope: |stall2
          //
 
-            clk_gate gen_clkP_RingStop_StallPipe_STALL2_trans_avail_a1(clkP_RingStop_StallPipe_STALL2_trans_avail_a1[ring_stop], clk, 1'b1, (L1c_RingStop[ring_stop].L1_StallPipe_STALL2_trans_avail_a0 ? 1'b1 : 1'bx), 1'b0);
-            clk_gate gen_clkP_RingStop_StallPipe_STALL2_trans_valid_a1(clkP_RingStop_StallPipe_STALL2_trans_valid_a1[ring_stop], clk, 1'b1, (L1c_RingStop[ring_stop].L1_StallPipe_STALL2_trans_valid_a0 ? 1'b1 : 1'bx), 1'b0);
+            clk_gate gen_clkP_RingStop_StallPipe_STALL2_trans_avail_a1(clkP_RingStop_StallPipe_STALL2_trans_avail_a1[ring_stop], clk, 1'b1, L1c_RingStop[ring_stop].L1_StallPipe_STALL2_trans_avail_a0, `SP__GATING_OVERRIDE);
+            clk_gate gen_clkP_RingStop_StallPipe_STALL2_trans_valid_a1(clkP_RingStop_StallPipe_STALL2_trans_valid_a1[ring_stop], clk, 1'b1, L1c_RingStop[ring_stop].L1_StallPipe_STALL2_trans_valid_a0, `SP__GATING_OVERRIDE);
 
 
          //
          // Scope: |stall3
          //
 
-            clk_gate gen_clkP_RingStop_StallPipe_STALL3_trans_valid_a1(clkP_RingStop_StallPipe_STALL3_trans_valid_a1[ring_stop], clk, 1'b1, (L1c_RingStop[ring_stop].L1_StallPipe_STALL3_trans_valid_a0 ? 1'b1 : 1'bx), 1'b0);
+            clk_gate gen_clkP_RingStop_StallPipe_STALL3_trans_valid_a1(clkP_RingStop_StallPipe_STALL3_trans_valid_a1[ring_stop], clk, 1'b1, L1c_RingStop[ring_stop].L1_StallPipe_STALL3_trans_valid_a0, `SP__GATING_OVERRIDE);
 
 
 
@@ -742,28 +809,28 @@ logic clkP_Tb_RingStop_SEND_trans_valid_a1 [RING_STOPS-1:0];
       // Scope: |arb_out
       //
 
-         clk_gate gen_clkP_RingStop_ARB_OUT_trans_valid_a1(clkP_RingStop_ARB_OUT_trans_valid_a1[ring_stop], clk, 1'b1, (L1c_RingStop[ring_stop].L1_ARB_OUT_trans_valid_a0 ? 1'b1 : 1'bx), 1'b0);
+         clk_gate gen_clkP_RingStop_ARB_OUT_trans_valid_a1(clkP_RingStop_ARB_OUT_trans_valid_a1[ring_stop], clk, 1'b1, L1c_RingStop[ring_stop].L1_ARB_OUT_trans_valid_a0, `SP__GATING_OVERRIDE);
 
 
       //
       // Scope: |pipe1
       //
 
-         clk_gate gen_clkP_RingStop_PIPE1_trans_valid_a1(clkP_RingStop_PIPE1_trans_valid_a1[ring_stop], clk, 1'b1, (L1c_RingStop[ring_stop].L1_PIPE1_trans_valid_a0 ? 1'b1 : 1'bx), 1'b0);
+         clk_gate gen_clkP_RingStop_PIPE1_trans_valid_a1(clkP_RingStop_PIPE1_trans_valid_a1[ring_stop], clk, 1'b1, L1c_RingStop[ring_stop].L1_PIPE1_trans_valid_a0, `SP__GATING_OVERRIDE);
 
 
       //
       // Scope: |rg
       //
 
-         clk_gate gen_clkP_RingStop_RG_valid_a2(clkP_RingStop_RG_valid_a2[ring_stop], clk, 1'b1, (L1b_RingStop[ring_stop].L1_RG_valid_a1 ? 1'b1 : 1'bx), 1'b0);
+         clk_gate gen_clkP_RingStop_RG_valid_a2(clkP_RingStop_RG_valid_a2[ring_stop], clk, 1'b1, L1b_RingStop[ring_stop].L1_RG_valid_a1, `SP__GATING_OVERRIDE);
 
 
       //
       // Scope: |ring_in
       //
 
-         clk_gate gen_clkP_RingStop_RING_IN_trans_valid_a1(clkP_RingStop_RING_IN_trans_valid_a1[ring_stop], clk, 1'b1, (L1_RingStop[ring_stop].L1_RING_IN_trans_valid_a0 ? 1'b1 : 1'bx), 1'b0);
+         clk_gate gen_clkP_RingStop_RING_IN_trans_valid_a1(clkP_RingStop_RING_IN_trans_valid_a1[ring_stop], clk, 1'b1, L1_RingStop[ring_stop].L1_RING_IN_trans_valid_a0, `SP__GATING_OVERRIDE);
 
    end
 
@@ -781,7 +848,7 @@ logic clkP_Tb_RingStop_SEND_trans_valid_a1 [RING_STOPS-1:0];
          // Scope: |send
          //
 
-            clk_gate gen_clkP_Tb_RingStop_SEND_trans_valid_a1(clkP_Tb_RingStop_SEND_trans_valid_a1[ring_stop], clk, 1'b1, (L1_Tb_RingStop[ring_stop].L1_SEND_trans_valid_a0 ? 1'b1 : 1'bx), 1'b0);
+            clk_gate gen_clkP_Tb_RingStop_SEND_trans_valid_a1(clkP_Tb_RingStop_SEND_trans_valid_a1[ring_stop], clk, 1'b1, L1_Tb_RingStop[ring_stop].L1_SEND_trans_valid_a0, `SP__GATING_OVERRIDE);
 
       end
 

@@ -2,8 +2,76 @@
 // Redwood EDA, LLC does not claim intellectual property rights to this file and provides no warranty regarding its correctness or quality.
 
 
-// For silencing unused signal messages.
+// SandPiper header (sandpiper.vh, which documents it), inlined without comments for this encapsulated project.
+`ifndef SANDPIPER_VH
+`define SANDPIPER_VH
+`define SP__HEADER_1
+`define SP__STRINGIFY(text) `"text`"
+`ifdef SYNTHESIS
+   `define SP__NO_XINJ
+   `define SP__CONFIG synthesis
+`elsif SP_PHYS
+   `define SP__NO_XINJ
+   `define SP__CONFIG the physical model (SP_PHYS)
+`elsif FORMAL
+   `define SP__CONFIG formal verification (FORMAL)
+`else
+   `define SP__SIM
+   `define SP__CONFIG simulation
+`endif
+`ifdef SP__NO_XINJ
+   `define SP__GATING_OVERRIDE 1'b0
+   `define SP__CONFIG_XINJ no X-injection
+`else
+   `define SP__GATING_OVERRIDE 1'b1
+   `define SP__CONFIG_XINJ X-injection (overriding pipesignal clock gating/enabling)
+`endif
+`ifdef SP_UNASSIGNED_VALUE
+   `define SP__UNASSIGNED(width, rand) {width{1'b`SP_UNASSIGNED_VALUE}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED unassigned signals from SP_UNASSIGNED_VALUE
+`elsif SP__SIM
+   `define SP__UNASSIGNED(width, rand) rand
+   `define SP__RANDOM ($random() ^ {31'b0, clk})
+   `define SP__CONFIG_UNASSIGNED random values for unassigned signals
+`else
+   `define SP__ERROR_UNASSIGNED
+   `define SP__UNASSIGNED(width, rand) {width{1'bx}}
+   `define SP__RANDOM 32'b0
+   `define SP__CONFIG_UNASSIGNED errors for unassigned signals (see SP_UNASSIGNED_VALUE)
+`endif
+`ifdef SP_NO_DEBUG_SIGS
+   `define SP__CONFIG_DEBUG no debug signals
+`else
+   `define SP__CONFIG_DEBUG debug signals
+`endif
+`ifdef WHEN
+   !!!ERROR: WHEN macro already defined
+`else
+   `ifdef SP__NO_XINJ
+      `define WHEN(valid_sig)
+   `else
+      `define WHEN(valid_sig) !valid_sig ? 'x :
+   `endif
+`endif
 `define BOGUS_USE(ignore)
+`endif
+
+
+`ifndef SP__HEADER_1
+   $error("SandPiper: The SandPiper header (sandpiper.vh) in effect is not the one this file was generated with (revision 1).  SandPiper output compiled together must have the same header (as from the same SandPiper version), and, for a non-default project, that of the sandpiper.vh on the include path.");
+`endif
+
+
+`ifndef SYNTHESIS
+   `ifndef SP_QUIET
+      $info(`SP__STRINGIFY(SandPiper configuration: `SP__CONFIG; no X-injection (--2state); `SP__CONFIG_UNASSIGNED.));
+   `endif
+`endif
+`ifdef SP__ERROR_UNASSIGNED
+   $error("SandPiper: Unassigned signal |inst$op_b (INST_op_b_a4).  Define SP_UNASSIGNED_VALUE (x, 0, or 1) to assign it.");
+   $error("SandPiper: Unassigned signal |inst$opcode (INST_opcode_a4).  Define SP_UNASSIGNED_VALUE (x, 0, or 1) to assign it.");
+`endif
 
 
 
@@ -17,7 +85,7 @@
 logic [63:0] INST_imm_data_a3;
 
 // For |inst$op_a.
-logic [63:0] w_INST_op_a_a3;
+logic [63:0] INST_op_a_a3;
 logic [63:0] INST_op_a_a4;
 
 // For |inst$op_a_src.
@@ -29,6 +97,14 @@ logic INST_op_b_a4;
 // For |inst$opcode.
 logic INST_opcode_a4;
 
+// For |inst$r_op_b.
+logic [31:0] INST_r_op_b_a3;
+logic [31:0] INST_r_op_b_a4;
+
+// For |inst$r_opcode.
+logic [31:0] INST_r_opcode_a3;
+logic [31:0] INST_r_opcode_a4;
+
 // For |inst$reg_data.
 logic [63:0] INST_reg_data_a5;
 
@@ -39,9 +115,6 @@ logic [63:0] INST_rslt_a4;
 logic INST_valid_a2;
 logic INST_valid_a3;
 logic INST_valid_a4;
-
-// Clock signals.
-logic clkP_INST_valid_a4 ;
 
 //
 // Scope: |pipe1
@@ -60,32 +133,33 @@ logic [0:0] PIPE1_tmp_a1;
    //
 
       // Staging of $op_a.
-      always_ff @(posedge clkP_INST_valid_a4) INST_op_a_a4[63:0] <= w_INST_op_a_a3[63:0];
+      always_ff @(posedge clk) if (INST_valid_a3) INST_op_a_a4[63:0] <= INST_op_a_a3[63:0];
 
       // Staging of signal $op_b, which had no assignment.
-      assign INST_op_b_a4 = 'x;
+      // Assign as configured by SP_UNASSIGNED_VALUE (by default, random in simulation).
+      // verilator lint_save
+      // verilator lint_off WIDTH
+      assign INST_op_b_a4 = `SP__UNASSIGNED(1, INST_r_op_b_a4);
+      // verilator lint_restore
 
       // Staging of signal $opcode, which had no assignment.
-      assign INST_opcode_a4 = 'x;
+      // Assign as configured by SP_UNASSIGNED_VALUE (by default, random in simulation).
+      // verilator lint_save
+      // verilator lint_off WIDTH
+      assign INST_opcode_a4 = `SP__UNASSIGNED(1, INST_r_opcode_a4);
+      // verilator lint_restore
+
+      // Staging of random value for missing assignment.
+      assign INST_r_op_b_a3[31:0] = `SP__RANDOM;
+      always_ff @(posedge clk) INST_r_op_b_a4[31:0] <= INST_r_op_b_a3[31:0];
+
+      // Staging of random value for missing assignment.
+      assign INST_r_opcode_a3[31:0] = `SP__RANDOM;
+      always_ff @(posedge clk) INST_r_opcode_a4[31:0] <= INST_r_opcode_a3[31:0];
 
       // Staging of $valid.
       always_ff @(posedge clk) INST_valid_a3 <= INST_valid_a2;
       always_ff @(posedge clk) INST_valid_a4 <= INST_valid_a3;
 
-
-
-
-
-//
-// Gated clocks.
-//
-
-
-
-   //
-   // Scope: |inst
-   //
-
-      clk_gate gen_clkP_INST_valid_a4(clkP_INST_valid_a4, clk, 1'b1, INST_valid_a3, 1'b0);
 
 

@@ -1,6 +1,6 @@
 INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --noline --xinj --xclk --fmtPackBooleans --fmtStripUniquifiers --compiler=modelsim -p default --outdir=run/gen/grid_network -i run/gen/grid_network/testbench.m4out.tlv -o testbench.sv
+	(DEV) Run as: "java -jar sandpiper.jar --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --noline --fmtPackBooleans --fmtStripUniquifiers --clkGate --compiler=modelsim -p default --outdir=run/gen/grid_network -i run/gen/grid_network/testbench.m4out.tlv -o testbench.sv
 	For help, including product info, run with -h.
 
 INFORM(0) (LICENSE):

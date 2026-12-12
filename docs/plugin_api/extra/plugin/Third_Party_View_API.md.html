@@ -84,7 +84,7 @@ loads from an <code>http(s)</code> document beneath CSP, so no CSP change can en
 );
 </code></pre>
 <h4 id="iframe-content-contenttype-iframe-">Iframe content (<code>contentType: &quot;iframe&quot;</code>)</h4>
-<pre><code class="lang-typescript">{ contentUrl: string }
+<pre><code class="lang-typescript">{ contentUrl: string, persistentStorage?: boolean }
 // or
 { sourceUrl: string, rewriteRelativeUrls?: boolean }
 </code></pre>
@@ -97,7 +97,14 @@ includes <code>vscode-webview:</code> and <code>vscode-file:</code> (not matched
 The frame is sandboxed: scripts, forms, modals, popups and downloads work, but the view cannot
 navigate the IDE&#39;s top window, and a <code>blob:</code> view runs at an opaque (<code>null</code>) origin. A <code>data:</code>
 or <code>blob:</code> page inherits the IDE&#39;s Content Security Policy, which allows inline and <code>https:</code>
-scripts.</li>
+scripts.
+In Chromium-based browsers (including VS Code), the frame is private by default (a <code>credentialless</code>
+iframe): the page starts without cookies, and its <code>localStorage</code>, IndexedDB and cookies last only
+until the IDE page closes. This keeps sites, and the ad networks on them, from storing cookies
+under Makerchip&#39;s site. Other browsers already block or partition third-party cookies. (See <code>persistentStorage</code> below.)</li>
+<li><strong><code>persistentStorage</code></strong> — with <code>contentUrl</code>: frame the page with its usual cookies and storage,
+e.g. so a user stays signed in to it, or it keeps state across sessions. Chromium only (elsewhere,
+the browser&#39;s own third-party cookie rules apply either way).</li>
 <li><strong><code>sourceUrl</code></strong> — instead of <code>contentUrl</code>: the URL of an HTML <em>file</em> that is not served as a
 page, such as one on <code>raw.githubusercontent.com</code> (which serves it as <code>text/plain</code>). The IDE
 fetches it (through its CORS proxy if need be) and frames it from a <code>blob:</code> URL, so the view
@@ -133,6 +140,8 @@ await ide.api.openThirdPartyView(
 persisted, renderer-independent configuration:</p><pre><code class="lang-typescript">{
   // Transient (affect this open call only; NOT persisted):
   background?: boolean,        // default false — if true, do not activate immediately
+  focus?: boolean,             // default false — if true (and not background), move keyboard
+                               //   focus to the view; for opens the user asked for
   nonTransferrable?: boolean,  // default false — if true, construction data is not stored
                                //   (saves memory; view cannot be recovered via getLayoutState())
 

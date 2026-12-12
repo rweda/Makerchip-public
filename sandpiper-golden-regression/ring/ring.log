@@ -1,6 +1,6 @@
 <div class="sandpiper-message" mc-sp-sev="0">INFORM(0) (PROD_INFO):
 	SandPiper(TM)
-	(DEV) Run as: "java -jar sandpiper.jar --ide --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --debugSigs --xinj --xclk --fmtPackAll --inlineGen --compiler=modelsim -p default --outdir=run/gen/ring -i run/gen/ring/ring.m4out.tlv -o ring.sv
+	(DEV) Run as: "java -jar sandpiper.jar --ide --noversion --fmtDeclSingleton --fmtNoRespace --webContent  --debugSigs --fmtPackAll --inlineGen --compiler=modelsim -p default --outdir=run/gen/ring -i run/gen/ring/ring.m4out.tlv -o ring.sv
 	For help, including product info, run with -h.
 </div><!-- end sandpiper-message --><div class="sandpiper-message" mc-sp-sev="0">INFORM(0) (LICENSE):
 	Licensed to "Redwood EDA, LLC" as: Full Edition.
